@@ -395,6 +395,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rs-confirma b{overflow-wrap:anywhere}
 :root[data-theme="dark"] .rs-confirma{background:rgba(242,183,46,.12)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rs-confirma{background:rgba(242,183,46,.12)}}
+
+.rs-ok{background:#FFF8E4;border:2px solid var(--gold);border-radius:16px;padding:14px}
+.rs-linha.rs-ok{flex-direction:column;align-items:stretch;border-top:2px solid var(--gold)}
+:root[data-theme="dark"] .rs-ok{background:rgba(242,183,46,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rs-ok{background:rgba(242,183,46,.12)}}
+.rs-nova{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rs-nova span{font-size:.85rem;font-weight:700;color:var(--muted)}
+.rs-nota{font-size:.85rem}
+.rs-lista{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rs-lista li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border-radius:12px;padding:8px 12px;flex-wrap:wrap}
+.rs-lista .nu-senha{font-size:1.1rem}
 </style>
 
 
@@ -405,7 +416,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 <script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,set,remove,onValue,get,update} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 /* ====== CONFIGURAÇÃO DO FIREBASE ======
@@ -945,71 +956,102 @@ document.addEventListener('change',function(ev){
   render();
 });
 
-/* ---------- redefinição de senha pelo administrativo ---------- */
+/* ---------- redefinição de senha pelo administrativo (sem e-mail) ---------- */
+/* a senha nova é gerada pela função /api/reset-senha, publicada na Vercel junto com o site */
+var URL_RESET='/api/reset-senha';
 function fmtDataHora(ms){var d=new Date(ms);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
-function alvosReset(){return S.usuarios.filter(function(u){return u.id!==S.me.uid&&u.email;});}
+function alvosReset(){return S.usuarios.filter(function(u){return u.id!==S.me.uid;});}
+function textoNovaSenha(u,senha){
+  return 'Olá, '+nomeUsuario(u).split(' ')[0]+'! Sua senha do MF Treinos foi redefinida.\n'+
+    'Link: '+linkApp()+'\nE-mail: '+(u.email||'')+'\nSenha temporária: '+senha+'\n'+
+    'Ao entrar, você vai criar uma senha só sua.';
+}
 function resetLinha(u){
-  if(!u.email)return '';
-  var info=u.resetEnviadoEm?'<span class="rs-info">Link de nova senha enviado em '+fmtDataHora(u.resetEnviadoEm)+'</span>':'';
+  if(u.id===S.me.uid)return '';
+  var nova=S.novasSenhas[u.id];
+  if(nova&&!S.loteSenhas){
+    return '<div class="rs-linha rs-ok"><div class="rs-nova"><span>Nova senha temporária</span><code class="nu-senha">'+esc(nova)+'</code></div>'+
+      '<p class="muted rs-nota">Envie para a pessoa. Esta senha só aparece agora; ao entrar, ela cria uma senha própria.</p>'+
+      '<div class="acts"><button class="btn gold sm" data-act="copiarSenhaUm" data-uid="'+esc(u.id)+'">Copiar mensagem</button><button class="btn ghost sm" data-act="fecharSenhas">Concluir</button></div></div>';
+  }
   if(S.resetConfirm===u.id){
-    return '<div class="rs-linha rs-confirma"><span>Enviar para <b>'+esc(u.email)+'</b> um link para criar uma nova senha?</span>'+
-      '<div class="acts"><button class="btn gold sm" data-act="resetSim" data-uid="'+esc(u.id)+'">Enviar link</button><button class="btn ghost sm" data-act="resetCancel">Cancelar</button></div></div>';
+    return '<div class="rs-linha rs-confirma"><span>Gerar uma nova senha para <b>'+esc(nomeUsuario(u))+'</b>? A senha atual deixa de funcionar na hora.</span>'+
+      '<div class="acts"><button class="btn gold sm" data-act="resetSim" data-uid="'+esc(u.id)+'">Gerar nova senha</button><button class="btn ghost sm" data-act="resetCancel">Cancelar</button></div></div>';
   }
   var busy=!!S.resetBusy[u.id]||!!S.resetTodos;
-  return '<div class="rs-linha"><button class="btn ghost sm" data-act="resetAsk" data-uid="'+esc(u.id)+'"'+(busy?' disabled':'')+'>'+(S.resetBusy[u.id]?'Enviando…':'Redefinir senha')+'</button>'+info+'</div>';
+  var info=u.senhaResetadaEm?'<span class="rs-info">Senha redefinida em '+fmtDataHora(u.senhaResetadaEm)+'</span>':'';
+  return '<div class="rs-linha"><button class="btn ghost sm" data-act="resetAsk" data-uid="'+esc(u.id)+'"'+(busy?' disabled':'')+'>'+(S.resetBusy[u.id]?'Gerando…':'Redefinir senha')+'</button>'+info+'</div>';
 }
 function resetTodosBloco(){
   var n=alvosReset().length;
+  if(S.loteSenhas){
+    var lista=S.loteSenhas;
+    return '<div class="rs-todos rs-ok"><div style="flex:1;min-width:0"><b>'+lista.length+(lista.length===1?' senha nova gerada':' senhas novas geradas')+'</b>'+
+      '<p class="muted">Envie para cada pessoa. As senhas só aparecem agora; ao entrar, cada uma cria a própria senha.</p>'+
+      '<ul class="rs-lista">'+lista.map(function(x){return '<li><span class="ainfo"><b>'+esc(x.nome)+'</b><small>'+esc(x.email)+'</small></span><code class="nu-senha">'+esc(x.senha)+'</code></li>';}).join('')+'</ul>'+
+      (S.loteFalhas&&S.loteFalhas.length?'<p class="nu-erro">Não deu certo para: '+esc(S.loteFalhas.join(', '))+'</p>':'')+
+      '<div class="acts" style="margin-top:12px"><button class="btn gold" data-act="copiarSenhas">Copiar todas as mensagens</button><button class="btn ghost" data-act="fecharSenhas">Concluir</button></div></div></div>';
+  }
   if(!n)return '';
   if(S.resetTodos){
     var r=S.resetTodos;
-    return '<div class="rs-todos" role="status"><div><b>Enviando links de nova senha…</b><p class="muted">'+r.feito+' de '+r.total+' enviados. Não feche esta tela.</p></div></div>';
+    return '<div class="rs-todos" role="status"><div><b>Gerando senhas novas…</b><p class="muted">'+r.feito+' de '+r.total+'. Não feche esta tela.</p></div></div>';
   }
   if(S.resetConfirm==='__todos'){
-    return '<div class="rs-todos rs-confirma"><div><b>Redefinir a senha de '+n+(n===1?' colaborador':' colaboradores')+'?</b>'+
-      '<p class="muted">Cada pessoa recebe um e-mail com um link para criar uma nova senha. A senha atual continua valendo até ela criar a nova. Sua conta fica de fora.</p></div>'+
-      '<div class="acts"><button class="btn gold" data-act="resetTodosSim">Enviar para todos</button><button class="btn ghost" data-act="resetCancel">Cancelar</button></div></div>';
+    return '<div class="rs-todos rs-confirma"><div><b>Gerar senha nova para '+n+(n===1?' colaborador':' colaboradores')+'?</b>'+
+      '<p class="muted">As senhas atuais deixam de funcionar na hora. Você recebe a lista das senhas novas para repassar. Sua conta fica de fora.</p></div>'+
+      '<div class="acts"><button class="btn gold" data-act="resetTodosSim">Gerar para todos</button><button class="btn ghost" data-act="resetCancel">Cancelar</button></div></div>';
   }
-  return '<div class="rs-todos"><div><b>Redefinir senhas</b><p class="muted">Envie por e-mail um link para a pessoa criar uma nova senha: no cartão de cada colaborador, ou para todos de uma vez.</p></div>'+
+  return '<div class="rs-todos"><div><b>Redefinir senhas</b><p class="muted">Gere uma senha temporária nova no cartão de cada colaborador, ou para todos de uma vez.</p></div>'+
     '<button class="btn ghost" data-act="resetTodosAsk">Redefinir senha de todos</button></div>';
 }
-function erroReset(e){
-  var c=(e&&e.code)||'';
-  return ({'auth/invalid-email':'E-mail inválido no cadastro.',
-    'auth/missing-email':'Este usuário não tem e-mail cadastrado.',
-    'auth/too-many-requests':'O Firebase limitou os envios por agora. Aguarde alguns minutos e tente de novo.',
-    'auth/network-request-failed':'Sem conexão. Verifique a internet.'})[c]||('Não foi possível enviar o link ('+(c||'erro desconhecido')+').');
-}
-async function enviarReset(u){
-  await sendPasswordResetEmail(auth,u.email);
-  /* quem redefine pelo e-mail já cria a própria senha, então não precisa trocar de novo no app */
-  try{await update(ref(rtdb,'usuarios/'+u.id),{resetEnviadoEm:Date.now(),senhaTemporaria:false});}catch(e){}
+async function chamarReset(alvoUid){
+  var token=await auth.currentUser.getIdToken();
+  var r;
+  try{r=await fetch(URL_RESET,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({uid:alvoUid})});}
+  catch(e){throw new Error('Sem conexão. Verifique a internet.');}
+  var j=null;try{j=await r.json();}catch(e){}
+  if(r.ok&&j&&j.senha)return j.senha;
+  if(j&&j.mensagem)throw new Error(j.mensagem);
+  if(r.status===404)throw new Error('A função de redefinição ainda não foi publicada na Vercel (pasta api).');
+  throw new Error('Não foi possível gerar a senha (erro '+r.status+').');
 }
 async function resetUm(uidAlvo){
   var u=S.usuarios.find(function(x){return x.id===uidAlvo;});if(!u)return;
-  S.resetConfirm=null;S.resetBusy[u.id]=true;render();
-  try{await enviarReset(u);toast('Link de nova senha enviado para '+u.email+'.');}
-  catch(e){toast(erroReset(e));}
+  S.resetConfirm=null;S.loteSenhas=null;S.resetBusy[u.id]=true;render();
+  try{S.novasSenhas={};S.novasSenhas[u.id]=await chamarReset(u.id);}
+  catch(e){toast(e.message);}
   delete S.resetBusy[u.id];render();
 }
 async function resetTodos(){
   var alvos=alvosReset();if(!alvos.length)return;
-  S.resetConfirm=null;S.resetTodos={feito:0,total:alvos.length};render();
-  var falhas=[],parou=null;
+  S.resetConfirm=null;S.novasSenhas={};S.loteSenhas=null;S.resetTodos={feito:0,total:alvos.length};render();
+  var lista=[],falhas=[],ultimoErro='';
   for(var i=0;i<alvos.length;i++){
-    try{await enviarReset(alvos[i]);}
-    catch(e){
-      if(e&&e.code==='auth/too-many-requests'){parou=alvos.length-i;break;}
-      falhas.push(nomeUsuario(alvos[i]));
-    }
+    var u=alvos[i];
+    try{lista.push({uid:u.id,nome:nomeUsuario(u),email:u.email||'',senha:await chamarReset(u.id)});}
+    catch(e){falhas.push(nomeUsuario(u));ultimoErro=e.message;}
     S.resetTodos.feito++;render();
-    await new Promise(function(r){setTimeout(r,400);});
   }
-  var ok=S.resetTodos.feito-falhas.length;S.resetTodos=null;
-  toast(ok+(ok===1?' link enviado':' links enviados')+
-    (falhas.length?'. Falhou: '+falhas.join(', '):'')+
-    (parou?'. O Firebase pausou os envios: '+(parou===1?'faltou 1 pessoa':'faltaram '+parou+' pessoas')+'. Tente de novo em alguns minutos':'')+'.');
-  render();
+  S.resetTodos=null;
+  if(!lista.length){toast(ultimoErro||'Não foi possível gerar as senhas.');render();return;}
+  S.loteSenhas=lista;S.loteFalhas=falhas;render();
+}
+async function copiarTexto(t,okMsg){
+  try{await navigator.clipboard.writeText(t);toast(okMsg);}
+  catch(e){
+    var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand('copy');}catch(x){}
+    ta.remove();toast(ok?okMsg:'Não foi possível copiar. Selecione e copie a senha manualmente.');
+  }
+}
+function copiarSenhaUm(uidAlvo){
+  var u=S.usuarios.find(function(x){return x.id===uidAlvo;}),s2=S.novasSenhas[uidAlvo];if(!u||!s2)return;
+  copiarTexto(textoNovaSenha(u,s2),'Mensagem copiada. Cole no WhatsApp.');
+}
+function copiarSenhas(){
+  if(!S.loteSenhas)return;
+  copiarTexto(S.loteSenhas.map(function(x){return textoNovaSenha({nome:x.nome,email:x.email},x.senha);}).join('\n\n'),'Mensagens copiadas.');
 }
 
 /* ---------- troca obrigatória da senha temporária ---------- */
@@ -1088,6 +1130,9 @@ document.addEventListener('click',function(ev){
     case 'resetSim':resetUm(d.uid);return;
     case 'resetTodosAsk':S.resetConfirm='__todos';break;
     case 'resetTodosSim':resetTodos();return;
+    case 'copiarSenhaUm':copiarSenhaUm(d.uid);return;
+    case 'copiarSenhas':copiarSenhas();return;
+    case 'fecharSenhas':S.novasSenhas={};S.loteSenhas=null;S.loteFalhas=null;break;
     case 'selAluno':S.sel=d.id;S.editor=null;S.importar=null;S.confirm=null;break;
     case 'addAluno':addAluno();return;
     case 'delAlunoAsk':S.confirm='a:'+d.id;break;
@@ -1138,7 +1183,7 @@ document.addEventListener('keydown',function(ev){
 });
 
 /* ---------- autenticação (e-mail e senha) ---------- */
-Object.assign(S,{resetConfirm:null,resetBusy:{},resetTodos:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
+Object.assign(S,{resetConfirm:null,resetBusy:{},resetTodos:null,novasSenhas:{},loteSenhas:null,loteFalhas:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
 var CONFIG_OK=firebaseConfig.apiKey&&firebaseConfig.apiKey.indexOf('COLE_')!==0;
 var app=null,auth=null,rtdb=null,unsubs=[];
 var HERO='<div class="hero-bar" aria-hidden="true"><svg viewBox="0 0 500 200"><rect x="10" y="94" width="480" height="12" rx="6" fill="var(--steel)"/><rect x="140" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect x="348" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect class="pl l1" style="--from:-30px" x="118" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl l2" style="--from:-30px" x="94" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl l3" style="--from:-30px" x="72" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl l4" style="--from:-30px" x="54" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/><rect class="pl r1" style="--from:30px" x="362" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl r2" style="--from:30px" x="386" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl r3" style="--from:30px" x="410" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl r4" style="--from:30px" x="432" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/></svg></div>';
@@ -1276,12 +1321,8 @@ async function fazerLogin(){
   catch(e){S.authErr=msgErro(e);}
   S.authBusy=false;render();
 }
-async function esqueci(){
-  var el=$('#lg-email'),email=el?(el.value||'').trim():'';
-  if(!email){S.authErr='Digite seu e-mail no campo acima para receber o link.';render();return;}
-  try{await sendPasswordResetEmail(auth,email);S.authErr='';toast('Se o e-mail estiver cadastrado, enviamos um link para redefinir a senha.');}
-  catch(e){S.authErr=msgErro(e);}
-  render();
+function esqueci(){
+  S.authErr='Peça ao administrativo para gerar uma senha nova para você.';render();
 }
 async function sair(){
   pararDescanso();
