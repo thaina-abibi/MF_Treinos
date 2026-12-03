@@ -406,6 +406,89 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rs-lista{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rs-lista li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border-radius:12px;padding:8px 12px;flex-wrap:wrap}
 .rs-lista .nu-senha{font-size:1.1rem}
+
+/* ficha de anamnese (aluno) */
+.anam{max-width:780px;margin:0 auto 32px;width:100%}
+.an-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.an-steps i{height:6px;border-radius:3px;background:var(--line)}
+.an-steps i.ok{background:var(--gold)}
+.an-steps i.on{background:var(--ink)}
+.an-etapa{font-size:.9rem;color:var(--muted);margin-top:-10px}
+.an-etapa b{color:var(--ink)}
+.an-corpo{display:flex;flex-direction:column;gap:20px}
+.an-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.an-grid .wide{grid-column:1/-1}
+.an-sub{font-size:1.15rem;margin-bottom:-8px}
+.an-prof{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.an-prof span{font-size:.8rem;font-weight:700;color:var(--muted);width:100%}
+.an-prof small{color:var(--muted);font-weight:600}
+.an-idade{display:flex;flex-direction:column;gap:5px}
+.an-idade>span{font-size:.85rem;font-weight:600;color:var(--muted)}
+.an-idade b{display:flex;align-items:center;min-height:46px;font-size:1.1rem;color:var(--ink);padding:0 .2rem}
+.an-q{display:flex;flex-direction:column;gap:10px}
+.an-qt{font-weight:700;line-height:1.35}
+.an-qt span{font-weight:500;color:var(--muted);font-size:.88rem}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.opts.mini{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.opts.sn{grid-template-columns:repeat(2,minmax(0,120px))}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;line-height:1.3;transition:border-color .15s,background-color .15s}
+.opt:hover{border-color:var(--ink)}
+.opt small{display:block;font-weight:500;font-size:.82rem;color:var(--muted);margin-top:2px}
+.opt .ob{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;transition:box-shadow .15s,background-color .15s}
+.opt[role="checkbox"] .ob{border-radius:6px}
+.opt[aria-checked="true"]{border-color:var(--gold);background:var(--primary-soft)}
+.opt[aria-checked="true"] .ob{background:var(--gold);box-shadow:inset 0 0 0 5px var(--gold),inset 0 0 0 10px var(--navy)}
+.opt[role="checkbox"][aria-checked="true"] .ob{box-shadow:none}
+.opt[role="checkbox"][aria-checked="true"] .ob::after{content:"✓";color:var(--navy);font-size:.8rem;font-weight:800}
+.opt.aceite{width:100%}
+.an-extra{display:flex;flex-direction:column;gap:12px;margin-top:-6px;padding-left:14px;border-left:3px solid var(--gold)}
+.parq{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.parq p{line-height:1.4}
+.an-aviso{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:.92rem;color:var(--muted)}
+.an-alerta{background:#FDE7E5;color:#8C1D16;border-radius:14px;padding:12px 14px;font-weight:600;font-size:.92rem}
+.an-termo{background:var(--bg);border-radius:16px;padding:16px}
+.an-termo h3{font-size:1.15rem;margin-bottom:8px}
+.an-termo p{font-size:.93rem;line-height:1.6;color:var(--muted)}
+.invalido input{border-color:var(--danger)!important}
+.an-q.invalido .opt,.parq.invalido .opt{border-color:color-mix(in srgb,var(--danger) 55%,var(--line))}
+.an-err{font-style:normal;font-size:.8rem;font-weight:700;color:var(--danger)}
+.an-nav{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:12px 0 calc(4px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);margin-bottom:-6px}
+.an-nav .btn{min-width:140px}
+@media (max-width:600px){.an-grid{grid-template-columns:1fr}.opts,.opts.mini{grid-template-columns:1fr 1fr}.an-nav .btn{flex:1;min-width:0}}
+
+/* ficha de anamnese (professor e administrativo) */
+.an-pill{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 6px;border:0;border-radius:999px;padding:.2rem .75rem;font-size:.82rem;font-weight:700;min-height:30px;cursor:pointer}
+.an-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.an-pill.ok{background:rgba(95,211,154,.18);color:#BFF0D4}
+.an-pill.pend{background:rgba(242,183,46,.22);color:#F7D57E}
+.an-pill.alerta{background:rgba(255,138,128,.22);color:#FFC9C3}
+.ficha{gap:18px}
+.fi-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;border-bottom:3px solid var(--gold);padding-bottom:14px}
+.fi-meta{margin:0;display:grid;gap:6px;min-width:240px}
+.fi-sec{display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+.fi-sec h3{font-size:1.2rem;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.fi-dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.fi-dl dt,.fi-meta dt{font-size:.78rem;font-weight:700;color:var(--muted)}
+.fi-dl dd,.fi-meta dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.fi-parq{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:8px}
+.fi-parq li{line-height:1.4}
+.fi-parq li span{display:inline}
+.fi-parq li b{margin-left:8px;font-size:.85rem;padding:.05rem .55rem;border-radius:999px;background:var(--bg)}
+.fi-parq li b.sim{background:#FDE7E5;color:#8C1D16}
+.fi-termo{font-size:.9rem;line-height:1.6;color:var(--muted)}
+.fi-local{font-weight:600}
+.fi-ass{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}
+.fi-linha{display:block;min-height:30px;border-bottom:1.5px solid var(--ink);font-weight:700;padding-bottom:4px}
+.fi-ass small{display:block;margin-top:6px;color:var(--muted);font-size:.8rem;line-height:1.4}
+@media (max-width:600px){.fi-dl,.fi-ass{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff!important;border:0!important}
+  .top,.side,.no-print,.rest,#toast{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .pv{display:block}
+  .panel{box-shadow:none!important;border:0!important;padding:0!important}
+  .ficha{color:#000}
+}
 </style>
 
 
@@ -492,6 +575,7 @@ function iniciais(n){var p=String(n||'').trim().split(/\s+/);var r=((p[0]||'')[0
 /* ---------- storage ---------- */
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
 function saveSession(){lsSet('mf.session',JSON.stringify({papel:S.papel,alunoId:S.alunoId}));}
 function loadSession(){}
 function saveLocal(){lsSet('mf.data',JSON.stringify({alunos:S.alunos,treinos:S.treinos,progresso:S.progresso}));}
@@ -519,7 +603,7 @@ function addAluno(){
   var n=$('#novo-nome'),o=$('#novo-obj');
   var nome=(n.value||'').trim();
   if(!nome){n.focus();return;}
-  var a={id:uid(),nome:nome,objetivo:(o.value||'').trim(),criadoEm:Date.now()};
+  var a=Object.assign({id:uid(),nome:nome,objetivo:(o.value||'').trim(),criadoEm:Date.now()},respDe(S.me.uid));
   S.alunos.push(a);S.sel=a.id;n.value='';o.value='';
   persist('alunos',a.id,strip(a));render();
 }
@@ -614,6 +698,8 @@ function personal(){
   if(!S.sel&&S.alunos.length)S.sel=S.alunos[0].id;
   if(!S.alunos.length){
     main='<section class="panel"><div class="empty"><h2>Nenhum aluno ainda</h2><p class="muted">Cadastre o primeiro aluno ao lado para começar a montar treinos.</p></div></section>';
+  } else if(S.verFicha&&alunoPorId(S.verFicha)){
+    main=fichaView(alunoPorId(S.verFicha));
   } else if(S.importar){
     main=importView();
   } else if(S.editor){
@@ -621,7 +707,7 @@ function personal(){
   } else {
     var a=alunoPorId(S.sel);
     var ts=treinosDe(a.id);
-    main='<section class="panel"><div class="phero"><div class="phero-top"><div class="who"><span class="avatar lg">'+iniciais(a.nome)+'</span><div><div class="kicker">Aluno</div><h2>'+esc(a.nome)+'</h2>'+(a.objetivo?'<span class="goal">'+esc(a.objetivo)+'</span>':'')+'</div></div>'+
+    main='<section class="panel"><div class="phero"><div class="phero-top"><div class="who"><span class="avatar lg">'+iniciais(a.nome)+'</span><div><div class="kicker">Aluno</div><h2>'+esc(a.nome)+'</h2>'+(a.objetivo?'<span class="goal">'+esc(a.objetivo)+'</span>':'')+anPill(a)+'</div></div>'+
       '<div class="acts"><button class="btn ghost" data-act="abrirImport">Importar fichas</button><button class="btn gold" data-act="novoTreino">+ Novo treino</button></div></div>'+
       '<div class="stats"><div class="stat"><b>'+ts.length+'</b><span>'+(ts.length===1?'treino':'treinos')+'</span></div><div class="stat"><b>'+sessoes(a.id)+'</b><span>sessões concluídas</span></div></div></div>';
     if(!ts.length){
@@ -821,6 +907,372 @@ function aluno(){
   return h;
 }
 
+/* ---------- ficha de anamnese ---------- */
+var AN={
+  sexo:[['M','Masculino'],['F','Feminino']],
+  obj:[['emagrecimento','Emagrecimento / redução de gordura corporal'],['hipertrofia','Hipertrofia / ganho de massa muscular'],['condicionamento','Condicionamento físico geral / resistência'],['saude','Saúde e qualidade de vida'],['reabilitacao','Reabilitação / prevenção de dores e lesões'],['esporte','Melhora de desempenho esportivo'],['outro','Outro']],
+  nivel:[['sedentario','Sedentário','Não pratico atividades físicas regularmente'],['iniciante','Iniciante','Pratico 1 a 2 vezes por semana'],['intermediario','Intermediário','Pratico 3 a 4 vezes por semana'],['avancado','Avançado','Pratico 5 ou mais vezes por semana']],
+  simnao:[['nao','Não'],['sim','Sim']],
+  freq:[['1','1x'],['2','2x'],['3','3x'],['4','4x'],['5','5x ou mais']],
+  dur:[['30','30 min'],['45','45 min'],['60','60 min'],['60+','Mais de 60 min']],
+  cond:[['hipertensao','Hipertensão (pressão alta)'],['hipotensao','Hipotensão (pressão baixa)'],['diabetes','Diabetes (tipo 1 ou tipo 2)'],['colesterol','Colesterol ou triglicerídeos elevados'],['respiratorio','Asma, bronquite ou problemas respiratórios'],['cardio','Cardiopatias (problemas cardíacos)'],['tireoide','Problemas na tireoide (hipo ou hiper)'],['labirintite','Labirintite ou tonturas frequentes'],['nenhuma','Nenhuma das anteriores'],['outra','Outra condição']],
+  locais:[['coluna','Coluna / lombar'],['joelho','Joelho'],['ombro','Ombro'],['quadril','Quadril'],['tornozelo','Tornozelo'],['outro','Outro']],
+  familia:[['nao','Não'],['naosei','Não sei informar'],['sim','Sim']],
+  rotina:[['sentado','Passo a maior parte do tempo sentado(a)'],['empe','Passo a maior parte do tempo em pé, parado(a)'],['caminho','Caminho bastante ou faço esforço físico leve/moderado'],['pesado','Faço trabalho físico pesado']],
+  estresse:[['baixo','Baixo'],['moderado','Moderado'],['alto','Alto'],['muitoalto','Muito alto']],
+  sono:[['<5','Menos de 5 horas'],['5-6','5 a 6 horas'],['7-8','7 a 8 horas'],['>8','Mais de 8 horas']],
+  sonoQual:[['boa','Boa (acordo descansado)'],['regular','Regular'],['ruim','Ruim (insônia ou acordo cansado)']],
+  fumo:[['nao','Não fumo'],['ex','Ex-fumante'],['sim','Sim']],
+  alcool:[['nao','Não consumo'],['social','Socialmente / ocasionalmente'],['1-2','1 a 2 vezes por semana'],['3+','3 ou mais vezes por semana']],
+  nutri:[['nao','Não'],['nutricionista','Sim, com nutricionista'],['propria','Sim, por conta própria']]
+};
+var PARQ=['Algum médico já disse que você possui algum problema de coração e que só deveria realizar atividade física supervisionada por profissionais de saúde?',
+  'Você sente dores no peito quando pratica atividade física?',
+  'No último mês, você sentiu dores no peito quando praticava atividade física?',
+  'Você apresenta desequilíbrio devido à tontura e/ou perda de consciência?',
+  'Você possui algum problema ósseo ou articular que poderia ser piorado pela atividade física?',
+  'Você toma atualmente algum medicamento para pressão arterial e/ou problema de coração?',
+  'Sabe de alguma outra razão pela qual você não deve praticar atividade física?'];
+var AN_ETAPAS=['Identificação','Objetivos','Prontidão (PAR-Q)','Saúde','Hábitos','Termo'];
+var TERMO='Declaro que as informações prestadas nesta ficha de anamnese são verdadeiras e completas. Comprometo-me a informar ao profissional de Educação Física qualquer alteração no meu estado de saúde, uso de novos medicamentos, lesões ou sintomas que surjam durante o programa de treinamento. Estou ciente de que meus dados de saúde são protegidos pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e serão utilizados exclusivamente para fins de prescrição, acompanhamento e segurança da minha prática física.';
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+/* máscaras e validações */
+function mascarar(tipo,v){
+  var d=String(v||'').replace(/\D/g,''),r;
+  if(tipo==='cpf'){d=d.slice(0,11);r=d.slice(0,3);if(d.length>3)r+='.'+d.slice(3,6);if(d.length>6)r+='.'+d.slice(6,9);if(d.length>9)r+='-'+d.slice(9);return r;}
+  if(tipo==='tel'){d=d.slice(0,11);if(!d)return '';r='('+d.slice(0,2);if(d.length>2){r+=') ';r+=d.length>10?d.slice(2,7)+'-'+d.slice(7):d.slice(2,6)+(d.length>6?'-'+d.slice(6):'');}return r;}
+  if(tipo==='data'){d=d.slice(0,8);r=d.slice(0,2);if(d.length>2)r+='/'+d.slice(2,4);if(d.length>4)r+='/'+d.slice(4);return r;}
+  return v;
+}
+function cpfValido(v){
+  var c=String(v||'').replace(/\D/g,'');if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;
+  for(var t=9;t<11;t++){var s2=0;for(var i=0;i<t;i++)s2+=(+c[i])*(t+1-i);var dv=(s2*10)%11%10;if(dv!==+c[t])return false;}
+  return true;
+}
+function telValido(v){var n=String(v||'').replace(/\D/g,'');return n.length===10||n.length===11;}
+function lerData(v){
+  var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v||''));if(!m)return null;
+  var dt=new Date(+m[3],+m[2]-1,+m[1]);
+  if(dt.getFullYear()!==+m[3]||dt.getMonth()!==+m[2]-1||dt.getDate()!==+m[1])return null;
+  return dt;
+}
+function idade(v){
+  var dt=lerData(v);if(!dt)return null;var h=new Date(),i=h.getFullYear()-dt.getFullYear();
+  if(h.getMonth()<dt.getMonth()||(h.getMonth()===dt.getMonth()&&h.getDate()<dt.getDate()))i--;
+  return i;
+}
+function idadeTxt(v){var i=idade(v);return i==null||i<0||i>110?'—':i+(i===1?' ano':' anos');}
+function dataExtenso(ms){var d=new Date(ms);return d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear();}
+function fmtDia(ms){return new Date(ms).toLocaleDateString('pt-BR');}
+
+/* professor responsável */
+function staffUsuarios(){return S.usuarios.filter(function(u){return u.papel==='admin'||u.papel==='personal';}).sort(function(a,b){return nomeUsuario(a).localeCompare(nomeUsuario(b));});}
+function respDe(uidResp){
+  var u=S.usuarios.find(function(x){return x.id===uidResp;})||(S.me&&S.me.uid===uidResp?S.me:null);
+  if(!u)return {responsavelUid:uidResp||'',responsavelNome:'',responsavelCref:''};
+  return {responsavelUid:uidResp,responsavelNome:nomeUsuario(u),responsavelCref:u.cref||''};
+}
+function selectResp(attr,atual){
+  var st=staffUsuarios();
+  return '<label class="f">Professor responsável<select '+attr+'>'+
+    '<option value=""'+(atual?'':' selected')+'>A definir</option>'+
+    st.map(function(u){return '<option value="'+esc(u.id)+'"'+(atual===u.id?' selected':'')+'>'+esc(nomeUsuario(u))+(u.cref?' · CREF '+esc(u.cref):'')+'</option>';}).join('')+'</select></label>';
+}
+function camposUser(u){
+  if(u.papel==='personal'||u.papel==='admin'){
+    return '<label class="f">CREF<input id="cref-'+esc(u.id)+'" data-uact="cref" data-uid="'+esc(u.id)+'" value="'+esc(u.cref||'')+'" placeholder="000000-G/SP" autocomplete="off"></label>';
+  }
+  if(u.papel==='aluno'&&u.alunoId&&alunoPorId(u.alunoId)){
+    return selectResp('data-uact="resp" data-aluno="'+esc(u.alunoId)+'"',alunoPorId(u.alunoId).responsavelUid||'');
+  }
+  return '';
+}
+async function mudarResp(alunoId,uidResp){
+  try{await update(ref(rtdb,'alunos/'+alunoId),uidResp?respDe(uidResp):{responsavelUid:null,responsavelNome:null,responsavelCref:null});toast('Professor responsável atualizado.');}
+  catch(e){toast('Não foi possível salvar o professor responsável.');render();}
+}
+async function salvarCref(uidAlvo,v){
+  v=String(v||'').trim().toUpperCase();
+  try{
+    await update(ref(rtdb,'usuarios/'+uidAlvo),{cref:v||null});
+    S.alunos.filter(function(a){return a.responsavelUid===uidAlvo;}).forEach(function(a){update(ref(rtdb,'alunos/'+a.id),{responsavelCref:v||null}).catch(function(){});});
+    toast('CREF salvo.');
+  }catch(e){toast('Não foi possível salvar o CREF.');}
+}
+
+/* formulário do aluno */
+function anChave(){return 'mf.anam.'+(S.me?S.me.uid:'');}
+function anRascunho(){if(S.anam)lsSet(anChave(),JSON.stringify(S.anam.d));}
+function anIniciar(){
+  var a=alunoAtual(),d={nome:(a&&a.nome)||S.me.nome||'',email:S.me.email||''};
+  try{var r=JSON.parse(lsGet(anChave())||'null');if(r&&typeof r==='object')d=Object.assign(d,r);}catch(e){}
+  S.anam={step:0,d:d,erros:{},busy:false,erroEnvio:''};
+}
+function anErr(k){var e=S.anam.erros[k];return e?'<em class="an-err">'+esc(e===1?'Obrigatório':e)+'</em>':'';}
+function anTxt(k,label,o){
+  o=o||{};
+  return '<label class="f'+(S.anam.erros[k]?' invalido':'')+(o.wide?' wide':'')+'">'+label+
+    '<input id="an-'+k+'" data-an="'+k+'"'+(o.mask?' data-mask="'+o.mask+'"':'')+(o.type?' type="'+o.type+'"':'')+(o.im?' inputmode="'+o.im+'"':'')+
+    ' autocomplete="'+(o.ac||'off')+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+' value="'+esc(S.anam.d[k]||'')+'">'+anErr(k)+'</label>';
+}
+function anOpts(k,lista,o){
+  o=o||{};var v=S.anam.d[k],multi=!!o.multi;
+  return '<div class="an-q'+(S.anam.erros[k]?' invalido':'')+'" id="anq-'+k+'">'+
+    (o.q?'<p class="an-qt">'+o.q+(o.hint?' <span>'+o.hint+'</span>':'')+'</p>':'')+
+    '<div class="opts'+(o.mini?' mini':'')+'" role="'+(multi?'group':'radiogroup')+'">'+lista.map(function(x){
+      var on=multi?(v||[]).indexOf(x[0])>-1:v===x[0];
+      return '<button type="button" class="opt" data-act="anOpt" data-k="'+k+'" data-v="'+esc(x[0])+'"'+(multi?' data-multi="'+(o.max||99)+'"':'')+
+        ' role="'+(multi?'checkbox':'radio')+'" aria-checked="'+on+'"><span class="ob" aria-hidden="true"></span><span>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</span></button>';
+    }).join('')+'</div>'+anErr(k)+'</div>';
+}
+function anTem(k,v){var x=S.anam.d[k];return Array.isArray(x)?x.indexOf(v)>-1:x===v;}
+function anExtra(html){return '<div class="an-extra">'+html+'</div>';}
+function anEtapa(n){
+  var d=S.anam.d,a=alunoAtual();
+  if(n===0){
+    return '<div class="an-prof"><span>Profissional responsável</span><b>'+esc((a&&a.responsavelNome)||'A definir')+'</b>'+((a&&a.responsavelCref)?'<small>CREF '+esc(a.responsavelCref)+'</small>':'')+'</div>'+
+      '<div class="an-grid">'+anTxt('nome','Nome completo',{wide:1,ac:'name'})+
+      anTxt('nasc','Data de nascimento',{mask:'data',im:'numeric',ph:'dd/mm/aaaa',max:10})+
+      '<div class="f an-idade"><span>Idade</span><b id="an-idade">'+idadeTxt(d.nasc)+'</b></div></div>'+
+      anOpts('sexo',AN.sexo,{q:'Sexo biológico',mini:1})+
+      '<div class="an-grid">'+anTxt('cpf','CPF',{mask:'cpf',im:'numeric',ph:'000.000.000-00',max:14})+
+      anTxt('tel','Telefone / WhatsApp',{mask:'tel',im:'tel',ph:'(00) 00000-0000',max:15,ac:'tel-national'})+
+      anTxt('email','E-mail',{type:'email',im:'email',ac:'email',wide:1})+
+      anTxt('profissao','Profissão / ocupação',{wide:1})+'</div>'+
+      '<h3 class="an-sub">Contato de emergência</h3>'+
+      '<div class="an-grid">'+anTxt('emergNome','Nome e parentesco',{ph:'Ex.: Maria (mãe)'})+
+      anTxt('emergTel','Telefone de emergência',{mask:'tel',im:'tel',ph:'(00) 00000-0000',max:15})+'</div>';
+  }
+  if(n===1){
+    return anOpts('obj',AN.obj,{q:'Qual é o seu objetivo principal com a prática de exercícios?',hint:'Marque até 2',multi:1,max:2})+
+      (anTem('obj','esporte')?anExtra(anTxt('objEsporte','Qual esporte?')):'')+
+      (anTem('obj','outro')?anExtra(anTxt('objOutro','Qual outro objetivo?')):'')+
+      anOpts('nivel',AN.nivel,{q:'Como você classifica o seu nível atual de condicionamento físico?'})+
+      anOpts('pratica',AN.simnao,{q:'Você já praticou ou pratica alguma atividade física atualmente?',mini:1})+
+      (anTem('pratica','sim')?anExtra(anTxt('praticaQual','Qual(is) e há quanto tempo?',{ph:'Ex.: musculação há 1 ano'})):'')+
+      anOpts('freq',AN.freq,{q:'Quantos dias por semana você tem disponível para treinar?',mini:1})+
+      anOpts('dur',AN.dur,{q:'Quanto tempo por dia?',mini:1});
+  }
+  if(n===2){
+    var algumSim=false;
+    var h='<p class="an-aviso">Responda com atenção. Se marcar “Sim” em uma ou mais perguntas, recomenda-se avaliação médica antes de iniciar os treinos.</p>';
+    h+=PARQ.map(function(q,i){
+      var k='q'+(i+1);if(d[k]==='sim')algumSim=true;
+      return '<div class="parq'+(S.anam.erros[k]?' invalido':'')+'" id="anq-'+k+'"><p><b>'+(i+1)+'.</b> '+esc(q)+'</p>'+
+        '<div class="opts sn" role="radiogroup">'+AN.simnao.slice().reverse().map(function(x){
+          return '<button type="button" class="opt" data-act="anOpt" data-k="'+k+'" data-v="'+x[0]+'" role="radio" aria-checked="'+(d[k]===x[0])+'"><span class="ob" aria-hidden="true"></span><span>'+x[1]+'</span></button>';
+        }).join('')+'</div>'+anErr(k)+
+        (k==='q7'&&d.q7==='sim'?anExtra(anTxt('q7Qual','Qual razão?')):'')+'</div>';
+    }).join('');
+    if(algumSim)h+='<p class="an-alerta">Você marcou “Sim” em pelo menos uma pergunta. Converse com seu professor e, de preferência, passe por uma avaliação médica antes de começar.</p>';
+    return h;
+  }
+  if(n===3){
+    return anOpts('cond',AN.cond,{q:'Você possui diagnóstico de alguma das condições abaixo?',hint:'Marque todas que se aplicam',multi:1})+
+      (anTem('cond','outra')?anExtra(anTxt('condOutra','Qual outra condição?')):'')+
+      anOpts('lesao',AN.simnao,{q:'Você possui alguma lesão, dor crônica ou limitação articular/muscular?',mini:1})+
+      (anTem('lesao','sim')?anExtra(anOpts('lesaoLocais',AN.locais,{q:'Onde?',hint:'Marque todos os locais',multi:1,mini:1})+
+        (anTem('lesaoLocais','outro')?anTxt('lesaoOutro','Outro local'):'')+
+        anTxt('lesaoDetalhe','Detalhe o quadro',{ph:'Ex.: hérnia de disco, condromalácia, tendinite'})):'')+
+      anOpts('cirurgia',AN.simnao,{q:'Já realizou alguma cirurgia?',mini:1})+
+      (anTem('cirurgia','sim')?anExtra(anTxt('cirurgiaQual','Qual(is) e em que ano?')):'')+
+      anOpts('medic',AN.simnao,{q:'Faz uso contínuo de algum medicamento ou suplemento?',mini:1})+
+      (anTem('medic','sim')?anExtra(anTxt('medicQual','Qual(is) e para qual finalidade?')):'')+
+      anOpts('familia',AN.familia,{q:'Existe histórico familiar de doenças cardíacas, hipertensão ou diabetes em parentes de 1º grau?',mini:1})+
+      (anTem('familia','sim')?anExtra(anTxt('familiaQual','Qual(is)?')):'');
+  }
+  if(n===4){
+    return anOpts('rotina',AN.rotina,{q:'Como é a sua rotina diária de trabalho/estudo na maior parte do tempo?'})+
+      anOpts('estresse',AN.estresse,{q:'Como você avalia o seu nível de estresse no dia a dia?',mini:1})+
+      anOpts('sono',AN.sono,{q:'Quantas horas você costuma dormir por noite, em média?',mini:1})+
+      anOpts('sonoQual',AN.sonoQual,{q:'Como você classifica a qualidade do seu sono?'})+
+      anOpts('fumo',AN.fumo,{q:'Tabagismo (fumo)',mini:1})+
+      (anTem('fumo','sim')?anExtra(anTxt('fumoQtd','Quantidade por dia',{ph:'Ex.: 10 cigarros'})):'')+
+      anOpts('alcool',AN.alcool,{q:'Consumo de bebidas alcoólicas',mini:1})+
+      anOpts('nutri',AN.nutri,{q:'Você possui acompanhamento nutricional ou segue alguma dieta específica?',mini:1});
+  }
+  var menor=(idade(d.nasc)||99)<18;
+  return '<div class="an-termo"><h3>Termo de responsabilidade e ciência (LGPD)</h3><p>'+TERMO+'</p></div>'+
+    '<div class="an-grid">'+anTxt('local','Cidade',{ph:'Ex.: São Paulo',ac:'address-level2'})+
+    '<div class="f an-idade"><span>Data</span><b>'+dataExtenso(Date.now())+'</b></div></div>'+
+    (menor?'<p class="an-aviso">Como o aluno tem menos de 18 anos, o responsável legal assina a ficha.</p>'+
+      '<div class="an-grid">'+anTxt('respLegal','Nome do responsável legal',{wide:1,ac:'off'})+'</div>':'')+
+    '<div class="an-grid">'+anTxt('assinatura',menor?'Assinatura do responsável: digite o nome completo':'Assinatura: digite seu nome completo',{wide:1})+'</div>'+
+    '<div class="an-q'+(S.anam.erros.aceite?' invalido':'')+'" id="anq-aceite"><button type="button" class="opt aceite" data-act="anOpt" data-k="aceite" data-v="sim" role="checkbox" aria-checked="'+(d.aceite==='sim')+'"><span class="ob" aria-hidden="true"></span><span>Li e concordo com o termo de responsabilidade e com o uso dos meus dados de saúde para o acompanhamento dos treinos.</span></button>'+anErr('aceite')+'</div>';
+}
+function anValidar(n){
+  var d=S.anam.d,e={};
+  function req(k){if(!String(d[k]||'').trim())e[k]=1;}
+  function reqA(k){if(!(Array.isArray(d[k])&&d[k].length))e[k]=1;}
+  if(n===0){
+    req('nome');
+    var i=idade(d.nasc);if(!String(d.nasc||'').trim())e.nasc=1;else if(i==null||i<0||i>110)e.nasc='Data inválida';
+    req('sexo');
+    if(!String(d.cpf||'').trim())e.cpf=1;else if(!cpfValido(d.cpf))e.cpf='CPF inválido';
+    if(!String(d.tel||'').trim())e.tel=1;else if(!telValido(d.tel))e.tel='Informe DDD e número';
+    if(!String(d.email||'').trim())e.email=1;else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))e.email='E-mail inválido';
+    req('profissao');req('emergNome');
+    if(!String(d.emergTel||'').trim())e.emergTel=1;else if(!telValido(d.emergTel))e.emergTel='Informe DDD e número';
+  }
+  if(n===1){
+    reqA('obj');if(anTem('obj','esporte'))req('objEsporte');if(anTem('obj','outro'))req('objOutro');
+    req('nivel');req('pratica');if(d.pratica==='sim')req('praticaQual');req('freq');req('dur');
+  }
+  if(n===2){for(var q=1;q<=7;q++)req('q'+q);if(d.q7==='sim')req('q7Qual');}
+  if(n===3){
+    reqA('cond');if(anTem('cond','outra'))req('condOutra');
+    req('lesao');if(d.lesao==='sim'){reqA('lesaoLocais');if(anTem('lesaoLocais','outro'))req('lesaoOutro');req('lesaoDetalhe');}
+    req('cirurgia');if(d.cirurgia==='sim')req('cirurgiaQual');
+    req('medic');if(d.medic==='sim')req('medicQual');
+    req('familia');if(d.familia==='sim')req('familiaQual');
+  }
+  if(n===4){['rotina','estresse','sono','sonoQual','fumo','alcool','nutri'].forEach(req);if(d.fumo==='sim')req('fumoQtd');}
+  if(n===5){
+    req('local');if((idade(d.nasc)||99)<18)req('respLegal');req('assinatura');
+    if(d.aceite!=='sim')e.aceite='Marque para concluir';
+  }
+  return e;
+}
+function anEscolher(k,v,multi){
+  var d=S.anam.d;
+  if(k==='aceite'){d.aceite=d.aceite==='sim'?'':'sim';}
+  else if(multi){
+    var arr=Array.isArray(d[k])?d[k].slice():[],i=arr.indexOf(v),max=+multi||99;
+    if(i>-1)arr.splice(i,1);
+    else{
+      if(k==='cond'){if(v==='nenhuma')arr=[];else arr=arr.filter(function(x){return x!=='nenhuma';});}
+      if(arr.length>=max){toast('Marque até '+max+' opções.');return;}
+      arr.push(v);
+    }
+    d[k]=arr;
+  } else d[k]=v;
+  delete S.anam.erros[k];anRascunho();
+}
+function anPrimeiroErro(e){
+  var k=Object.keys(e)[0];if(!k)return;
+  var el=document.getElementById('an-'+k)||document.getElementById('anq-'+k);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});if(el.tagName==='INPUT')el.focus({preventScroll:true});}
+}
+function anProx(){
+  var e=anValidar(S.anam.step);S.anam.erros=e;
+  if(Object.keys(e).length){render();anPrimeiroErro(e);return;}
+  S.anam.step++;render();window.scrollTo(0,0);
+}
+function anLimpo(d){
+  var r=JSON.parse(JSON.stringify(d));
+  function sem(cond,ks){if(!cond)ks.forEach(function(k){delete r[k];});}
+  sem(anTem('obj','esporte'),['objEsporte']);sem(anTem('obj','outro'),['objOutro']);
+  sem(d.pratica==='sim',['praticaQual']);sem(d.q7==='sim',['q7Qual']);sem(anTem('cond','outra'),['condOutra']);
+  sem(d.lesao==='sim',['lesaoLocais','lesaoOutro','lesaoDetalhe']);if(d.lesao==='sim')sem(anTem('lesaoLocais','outro'),['lesaoOutro']);
+  sem(d.cirurgia==='sim',['cirurgiaQual']);sem(d.medic==='sim',['medicQual']);sem(d.familia==='sim',['familiaQual']);
+  sem(d.fumo==='sim',['fumoQtd']);sem((idade(d.nasc)||99)<18,['respLegal']);
+  r.idade=idade(d.nasc);r.aceite=true;
+  return r;
+}
+async function anEnviar(){
+  for(var n=0;n<AN_ETAPAS.length;n++){
+    var e=anValidar(n);
+    if(Object.keys(e).length){S.anam.step=n;S.anam.erros=e;render();anPrimeiroErro(e);return;}
+  }
+  var a=alunoAtual();if(!a)return;
+  var agora=Date.now(),d=S.anam.d;
+  var parq=[1,2,3,4,5,6,7].some(function(q){return d['q'+q]==='sim';});
+  var ficha={preenchidoEm:agora,uid:S.me.uid,alunoId:a.id,
+    profissional:{uid:a.responsavelUid||'',nome:a.responsavelNome||'',cref:a.responsavelCref||''},
+    parqAlerta:parq,respostas:anLimpo(d)};
+  var up={};up['anamneses/'+a.id]=ficha;up['usuarios/'+S.me.uid+'/anamneseEm']=agora;
+  S.anam.busy=true;S.anam.erroEnvio='';render();
+  try{await update(ref(rtdb),up);lsDel(anChave());S.anam=null;toast('Ficha enviada. Bom treino!');window.scrollTo(0,0);}
+  catch(x){S.anam.busy=false;S.anam.erroEnvio='Não foi possível enviar a ficha. Verifique a conexão e tente de novo.';render();}
+}
+function anamneseView(){
+  if(!S.anam)anIniciar();
+  var st=S.anam.step,ult=st===AN_ETAPAS.length-1,nErr=Object.keys(S.anam.erros).length;
+  return '<section class="panel anam">'+
+    '<div><div class="eyebrow">Antes do primeiro treino</div><h2>Ficha de anamnese</h2>'+
+    '<p class="muted" style="margin-top:6px">Leva uns 5 minutos. Suas respostas ficam visíveis só para o seu professor e o administrativo.</p></div>'+
+    '<div class="an-steps" aria-hidden="true">'+AN_ETAPAS.map(function(x,i){return '<i class="'+(i<st?'ok':i===st?'on':'')+'"></i>';}).join('')+'</div>'+
+    '<p class="an-etapa">Etapa '+(st+1)+' de '+AN_ETAPAS.length+' · <b>'+AN_ETAPAS[st]+'</b></p>'+
+    (nErr?'<p class="an-alerta" role="alert">Preencha os campos destacados para continuar.</p>':'')+
+    '<div class="an-corpo">'+anEtapa(st)+'</div>'+
+    (S.anam.erroEnvio?'<p class="an-alerta" role="alert">'+esc(S.anam.erroEnvio)+'</p>':'')+
+    '<div class="an-nav">'+(st>0?'<button class="btn ghost" data-act="anVoltar">Voltar</button>':'<span></span>')+
+    (ult?'<button class="btn gold" data-act="anEnviar"'+(S.anam.busy?' disabled':'')+'>'+(S.anam.busy?'Enviando…':'Enviar ficha')+'</button>':'<button class="btn gold" data-act="anProx">Continuar</button>')+
+    '</div></section>';
+}
+
+/* visualização para administrativo e professor */
+function rot(lista,v){var x=lista.find(function(y){return y[0]===v;});return x?x[1]:(v||'—');}
+function rots(lista,arr){return (arr||[]).map(function(v){return rot(lista,v);}).join('; ')||'—';}
+function anPill(a){
+  var f=S.anamneses[a.id];
+  if(!f)return '<button class="an-pill pend" data-act="verFicha" data-id="'+esc(a.id)+'">Anamnese pendente</button>';
+  return '<button class="an-pill '+(f.parqAlerta?'alerta':'ok')+'" data-act="verFicha" data-id="'+esc(a.id)+'">'+(f.parqAlerta?'Anamnese: atenção no PAR-Q':'Anamnese preenchida em '+fmtDia(f.preenchidoEm))+'</button>';
+}
+function fiLinha(r,v){return '<div><dt>'+r+'</dt><dd>'+esc(v==null||v===''?'—':v)+'</dd></div>';}
+function fiSimNao(v,det){return v==='sim'?'Sim'+(det?' — '+det:''):v==='nao'?'Não':(v||'—');}
+function fichaView(a){
+  var f=S.anamneses[a.id];
+  var topo='<div class="acts no-print"><button class="btn ghost sm" data-act="fecharFicha">← Voltar</button>';
+  if(!f){
+    return '<section class="panel">'+topo+'</div><div class="empty"><h2>Anamnese pendente</h2><p class="muted">'+esc(a.nome.split(' ')[0])+' preenche a ficha no primeiro acesso ao app, antes de ver os treinos.</p></div></section>';
+  }
+  var r=f.respostas||{},p=f.profissional||{},v=f.validacao;
+  if(!p.nome&&a.responsavelNome)p={nome:a.responsavelNome,cref:a.responsavelCref};
+  var eAdmin=S.me.papel==='admin';
+  topo+='<button class="btn ghost sm" data-act="imprimirFicha">Imprimir</button>'+
+    (v?'':'<button class="btn gold sm" data-act="assinarFicha" data-id="'+esc(a.id)+'">Assinar como profissional</button>')+
+    (eAdmin?(S.confirm==='fi:'+a.id?'<span class="muted">O aluno vai preencher a ficha de novo no próximo acesso.</span><button class="btn danger sm" data-act="refazerSim" data-id="'+esc(a.id)+'">Confirmar</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button>':
+      '<button class="btn ghost sm" data-act="refazerAsk" data-id="'+esc(a.id)+'">Pedir novo preenchimento</button>'):'')+'</div>';
+  var objs=rots(AN.obj,r.obj);
+  if(r.objEsporte)objs+=' (esporte: '+r.objEsporte+')';if(r.objOutro)objs+=' (outro: '+r.objOutro+')';
+  var cond=rots(AN.cond,r.cond);if(r.condOutra)cond+=' ('+r.condOutra+')';
+  var lesao='Não';
+  if(r.lesao==='sim'){lesao='Sim — '+rots(AN.locais,r.lesaoLocais)+(r.lesaoOutro?' ('+r.lesaoOutro+')':'')+(r.lesaoDetalhe?'. '+r.lesaoDetalhe:'');}
+  var h='<section class="panel ficha">'+topo+
+    '<header class="fi-head"><div><div class="eyebrow">MF Treinos</div><h2>Ficha de anamnese</h2><p class="muted">'+esc(r.nome||a.nome)+'</p></div>'+
+    '<dl class="fi-meta">'+fiLinha('Data do preenchimento',fmtDia(f.preenchidoEm))+fiLinha('Profissional responsável',(p.nome||'A definir')+(p.cref?' · CREF '+p.cref:''))+'</dl></header>'+
+    (f.parqAlerta?'<p class="an-alerta">O aluno marcou “Sim” em pelo menos uma pergunta do PAR-Q. Recomenda-se avaliação médica antes de iniciar os treinos.</p>':'')+
+    '<section class="fi-sec"><h3>1. Identificação do aluno</h3><dl class="fi-dl">'+
+      fiLinha('Nome completo',r.nome)+fiLinha('Data de nascimento',r.nasc)+fiLinha('Idade',r.idade!=null?r.idade+' anos':'')+fiLinha('Sexo biológico',rot(AN.sexo,r.sexo))+
+      fiLinha('CPF',r.cpf)+fiLinha('Telefone / WhatsApp',r.tel)+fiLinha('E-mail',r.email)+fiLinha('Profissão / ocupação',r.profissao)+
+      fiLinha('Contato de emergência',r.emergNome)+fiLinha('Telefone de emergência',r.emergTel)+'</dl></section>'+
+    '<section class="fi-sec"><h3>2. Objetivos e preferências</h3><dl class="fi-dl">'+
+      fiLinha('Objetivo principal',objs)+fiLinha('Nível de condicionamento',rot(AN.nivel,r.nivel))+
+      fiLinha('Pratica atividade física',fiSimNao(r.pratica,r.praticaQual))+
+      fiLinha('Disponibilidade',rot(AN.freq,r.freq)+' por semana · '+rot(AN.dur,r.dur)+' por sessão')+'</dl></section>'+
+    '<section class="fi-sec"><h3>3. Prontidão para atividade física (PAR-Q)</h3><ol class="fi-parq">'+
+      PARQ.map(function(q,i){var x=r['q'+(i+1)];return '<li><span>'+esc(q)+(i===6&&r.q7Qual?' <i>('+esc(r.q7Qual)+')</i>':'')+'</span><b class="'+(x==='sim'?'sim':'')+'">'+(x==='sim'?'Sim':x==='nao'?'Não':'—')+'</b></li>';}).join('')+'</ol></section>'+
+    '<section class="fi-sec"><h3>4. Histórico de saúde e condições clínicas</h3><dl class="fi-dl">'+
+      fiLinha('Condições diagnosticadas',cond)+fiLinha('Lesão, dor crônica ou limitação',lesao)+
+      fiLinha('Cirurgias',fiSimNao(r.cirurgia,r.cirurgiaQual))+fiLinha('Medicamentos ou suplementos',fiSimNao(r.medic,r.medicQual))+
+      fiLinha('Histórico familiar',r.familia==='sim'?'Sim — '+(r.familiaQual||''):rot(AN.familia,r.familia))+'</dl></section>'+
+    '<section class="fi-sec"><h3>5. Hábitos de vida e rotina</h3><dl class="fi-dl">'+
+      fiLinha('Rotina diária',rot(AN.rotina,r.rotina))+fiLinha('Nível de estresse',rot(AN.estresse,r.estresse))+
+      fiLinha('Horas de sono',rot(AN.sono,r.sono))+fiLinha('Qualidade do sono',rot(AN.sonoQual,r.sonoQual))+
+      fiLinha('Tabagismo',rot(AN.fumo,r.fumo)+(r.fumoQtd?' — '+r.fumoQtd+' por dia':''))+fiLinha('Bebidas alcoólicas',rot(AN.alcool,r.alcool))+
+      fiLinha('Acompanhamento nutricional',rot(AN.nutri,r.nutri))+'</dl></section>'+
+    '<section class="fi-sec"><h3>6. Termo de responsabilidade e ciência (LGPD)</h3><p class="fi-termo">'+TERMO+'</p>'+
+      '<p class="fi-local">'+esc(r.local||'')+', '+dataExtenso(f.preenchidoEm)+'.</p>'+
+      '<div class="fi-ass"><div><span class="fi-linha">'+esc(r.assinatura||'')+'</span><small>Assinatura do aluno'+(r.respLegal?' — responsável legal: '+esc(r.respLegal):' (ou responsável legal, se menor de 18 anos)')+'<br>Aceite digital em '+fmtDataHora(f.preenchidoEm)+'</small></div>'+
+      '<div><span class="fi-linha">'+(v?esc(v.nome)+(v.cref?' · CREF '+esc(v.cref):''):'')+'</span><small>Assinatura e carimbo do profissional de Educação Física'+(v?'<br>Assinado digitalmente em '+fmtDataHora(v.em):'')+'</small></div></div></section>'+
+    '</section>';
+  return h;
+}
+async function assinarFicha(alunoId){
+  var v={uid:S.me.uid,nome:nomeUsuario(S.me),cref:S.me.cref||'',em:Date.now()};
+  try{await set(ref(rtdb,'anamneses/'+alunoId+'/validacao'),v);toast('Ficha assinada.');}
+  catch(e){toast('Não foi possível assinar a ficha.');}
+}
+async function pedirNovaFicha(alunoId){
+  var us=S.usuarios.filter(function(u){return u.papel==='aluno'&&u.alunoId===alunoId;});
+  if(!us.length){toast('Nenhum login de aluno está ligado a este cadastro.');render();return;}
+  try{await Promise.all(us.map(function(u){return remove(ref(rtdb,'usuarios/'+u.id+'/anamneseEm'));}));toast('No próximo acesso, o aluno preenche a ficha de novo.');}
+  catch(e){toast('Não foi possível pedir o novo preenchimento.');}
+  render();
+}
+
 /* ---------- perfis ---------- */
 var PAPEIS={pendente:'Pendente',aluno:'Aluno',personal:'Personal',admin:'Administrativo'};
 var ORDEM_PAPEL={pendente:0,admin:1,personal:2,aluno:3};
@@ -857,6 +1309,7 @@ function usuariosView(){
         alunosOrd.map(function(a){return '<option value="'+esc(a.id)+'"'+(u.alunoId===a.id?' selected':'')+'>'+esc(a.nome)+'</option>';}).join('')+
         '<option value="__novo">+ Criar cadastro com o nome "'+esc(nomeUsuario(u))+'"</option></select></label>';
     }
+    vin+=camposUser(u);
     var aviso=u.papel==='aluno'&&!(u.alunoId&&alunoPorId(u.alunoId))?'<span class="u-tag warn">Sem cadastro ligado</span>':u.papel==='pendente'?'<span class="u-tag warn">Aguardando</span>':'';
     return '<li class="ucard"><div class="uhead"><span class="avatar">'+iniciais(nomeUsuario(u))+'</span><div class="ainfo"><b>'+esc(nomeUsuario(u))+(eu?' <span class="ex-tag">você</span>':'')+'</b><small>'+esc(u.email||'')+'</small></div>'+aviso+'</div>'+
       '<div class="ugrid">'+sel+vin+'</div>'+resetLinha(u)+(eu?'<p class="muted u-nota">Você não pode mudar o próprio perfil. Outro administrativo pode fazer isso.</p>':'')+'</li>';
@@ -892,7 +1345,7 @@ function novoUserBloco(){
   var n=S.novo,alunosOrd=S.alunos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);});
   var vin='';
   if(n.papel==='aluno'){
-    vin='<label class="f">Cadastro de treinos<select data-nact="vinculo">'+
+    vin=selectResp('data-nact="resp"',n.resp)+'<label class="f">Cadastro de treinos<select data-nact="vinculo">'+
       '<option value="__novo"'+(n.vinculo==='__novo'?' selected':'')+'>Criar cadastro novo com este nome</option>'+
       alunosOrd.map(function(a){return '<option value="'+esc(a.id)+'"'+(n.vinculo===a.id?' selected':'')+'>'+esc(a.nome)+'</option>';}).join('')+
       '<option value=""'+(n.vinculo===''?' selected':'')+'>Ligar depois</option></select></label>';
@@ -929,7 +1382,7 @@ async function criarUsuario(){
   try{await deleteApp(sec);}catch(e){}
   var alunoId=null;
   if(n.papel==='aluno'){
-    if(n.vinculo==='__novo'){var a={id:uid(),nome:nome,objetivo:'',criadoEm:Date.now()};S.alunos.push(a);persist('alunos',a.id,strip(a));alunoId=a.id;}
+    if(n.vinculo==='__novo'){var a=Object.assign({id:uid(),nome:nome,objetivo:'',criadoEm:Date.now()},respDe(n.resp||S.me.uid));S.alunos.push(a);persist('alunos',a.id,strip(a));alunoId=a.id;}
     else alunoId=n.vinculo||null;
   }
   try{
@@ -953,6 +1406,7 @@ document.addEventListener('change',function(ev){
   var el=ev.target;if(!el.dataset||!el.dataset.nact||!S.novo)return;
   if(el.dataset.nact==='papel'){S.novo.papel=el.value;if(el.value==='aluno'&&S.novo.vinculo==null)S.novo.vinculo='__novo';}
   else if(el.dataset.nact==='vinculo')S.novo.vinculo=el.value;
+  else if(el.dataset.nact==='resp')S.novo.resp=el.value;
   render();
 });
 
@@ -1098,6 +1552,7 @@ function render(){
   else if(S.me.papel==='pendente')body=pendenteView();
   else if(S.dbErro)body='<section class="panel"><div class="empty"><h2>Sem acesso aos dados</h2><p class="muted">Você entrou, mas o banco recusou o acesso. Confira as regras do Realtime Database no Firebase.</p><button class="btn" data-act="sair">Sair</button></div></section>';
   else if(!S.ready)body='<div class="loading">Carregando…</div>';
+  else if(S.me.papel==='aluno'&&alunoAtual()&&!S.me.anamneseEm)body=anamneseView();
   else if(S.me.papel==='aluno')body=aluno();
   else if(S.me.papel==='admin'&&S.aba==='usuarios')body=usuariosView();
   else body=personal();
@@ -1105,7 +1560,7 @@ function render(){
   var vk=S.auth+'|'+(S.ready?1:0)+'|'+(S.me?S.me.papel:'')+S.aba+'|'+(S.editor?1:0)+(S.importar?'i':'')+'|'+S.sel+'|'+S.alunoId;
   if(vk!==render._k){render._k=vk;app.classList.add('enter');clearTimeout(render._t);render._t=setTimeout(function(){app.classList.remove('enter');},500);}
   Array.prototype.forEach.call(app.querySelectorAll('input[id]'),function(el){
-    if(el.id in saved&&(el.id==='novo-nome'||el.id==='novo-obj'||/^(lg|imp|pf|nu|ns|cg)-/.test(el.id))&&el.value!==saved[el.id])el.value=saved[el.id];
+    if(el.id in saved&&(el.id==='novo-nome'||el.id==='novo-obj'||/^(lg|imp|pf|nu|ns|cg|cref)-/.test(el.id))&&el.value!==saved[el.id])el.value=saved[el.id];
   });
   pintarDescanso();
   if(S.focus){var f=$(S.focus);if(f)f.focus();S.focus=null;}
@@ -1119,9 +1574,9 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-act]');if(!b||b.disabled)return;
   var act=b.dataset.act,d=b.dataset;
   switch(act){
-    case 'aba':if(S.me&&S.me.papel==='admin'){S.aba=d.v;S.editor=null;S.importar=null;S.confirm=null;}break;
+    case 'aba':if(S.me&&S.me.papel==='admin'){S.aba=d.v;S.editor=null;S.importar=null;S.confirm=null;S.verFicha=null;}break;
     case 'salvarNome':salvarNome();return;
-    case 'novoUser':S.novo={papel:'aluno',vinculo:'__novo',busy:false,erro:''};S.criado=null;S.focus='#nu-nome';break;
+    case 'novoUser':S.novo={papel:'aluno',vinculo:'__novo',resp:S.me.uid,busy:false,erro:''};S.criado=null;S.focus='#nu-nome';break;
     case 'cancelNovo':S.novo=null;break;
     case 'fecharCriado':S.criado=null;break;
     case 'copiarAcesso':copiarAcesso();return;
@@ -1133,7 +1588,17 @@ document.addEventListener('click',function(ev){
     case 'copiarSenhaUm':copiarSenhaUm(d.uid);return;
     case 'copiarSenhas':copiarSenhas();return;
     case 'fecharSenhas':S.novasSenhas={};S.loteSenhas=null;S.loteFalhas=null;break;
-    case 'selAluno':S.sel=d.id;S.editor=null;S.importar=null;S.confirm=null;break;
+    case 'selAluno':S.sel=d.id;S.editor=null;S.importar=null;S.confirm=null;S.verFicha=null;break;
+    case 'verFicha':S.verFicha=d.id;S.editor=null;S.importar=null;S.confirm=null;window.scrollTo(0,0);break;
+    case 'fecharFicha':S.verFicha=null;S.confirm=null;break;
+    case 'imprimirFicha':window.print();return;
+    case 'assinarFicha':assinarFicha(d.id);return;
+    case 'refazerAsk':S.confirm='fi:'+d.id;break;
+    case 'refazerSim':S.confirm=null;pedirNovaFicha(d.id);return;
+    case 'anOpt':anEscolher(d.k,d.v,d.multi);break;
+    case 'anProx':anProx();return;
+    case 'anVoltar':if(S.anam&&S.anam.step>0){S.anam.step--;S.anam.erros={};window.scrollTo(0,0);}break;
+    case 'anEnviar':anEnviar();return;
     case 'addAluno':addAluno();return;
     case 'delAlunoAsk':S.confirm='a:'+d.id;break;
     case 'delAlunoYes':S.confirm=null;delAluno(d.id);break;
@@ -1178,12 +1643,19 @@ document.addEventListener('input',function(ev){
 document.addEventListener('input',function(ev){
   var el=ev.target;if(!el.dataset||!el.dataset.carga)return;mudarCarga(el.dataset.t,el.dataset.carga,el.value);
 });
+document.addEventListener('input',function(ev){
+  var el=ev.target;if(!el.dataset||!el.dataset.an||!S.anam)return;
+  if(el.dataset.mask&&String(ev.inputType||'').indexOf('delete')!==0){var m=mascarar(el.dataset.mask,el.value);if(m!==el.value)el.value=m;}
+  var k=el.dataset.an;S.anam.d[k]=el.value;anRascunho();
+  if(S.anam.erros[k]){delete S.anam.erros[k];var box=el.closest('.invalido');if(box){box.classList.remove('invalido');var em=box.querySelector('.an-err');if(em)em.remove();}}
+  if(k==='nasc'){var t=$('#an-idade');if(t)t.textContent=idadeTxt(el.value);}
+});
 document.addEventListener('keydown',function(ev){
   if(ev.key==='Enter'&&(ev.target.id==='novo-nome'||ev.target.id==='novo-obj')){ev.preventDefault();addAluno();}
 });
 
 /* ---------- autenticação (e-mail e senha) ---------- */
-Object.assign(S,{resetConfirm:null,resetBusy:{},resetTodos:null,novasSenhas:{},loteSenhas:null,loteFalhas:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
+Object.assign(S,{anam:null,anamneses:{},verFicha:null,resetConfirm:null,resetBusy:{},resetTodos:null,novasSenhas:{},loteSenhas:null,loteFalhas:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
 var CONFIG_OK=firebaseConfig.apiKey&&firebaseConfig.apiKey.indexOf('COLE_')!==0;
 var app=null,auth=null,rtdb=null,unsubs=[];
 var HERO='<div class="hero-bar" aria-hidden="true"><svg viewBox="0 0 500 200"><rect x="10" y="94" width="480" height="12" rx="6" fill="var(--steel)"/><rect x="140" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect x="348" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect class="pl l1" style="--from:-30px" x="118" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl l2" style="--from:-30px" x="94" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl l3" style="--from:-30px" x="72" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl l4" style="--from:-30px" x="54" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/><rect class="pl r1" style="--from:30px" x="362" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl r2" style="--from:30px" x="386" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl r3" style="--from:30px" x="410" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl r4" style="--from:30px" x="432" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/></svg></div>';
@@ -1230,10 +1702,13 @@ function iniciarDados(){
   unsubs.push(onValue(ref(rtdb,'progresso'),function(s){
     var m={};lista(s.val()).forEach(function(o){m[o.id]={feitos:o.feitos||[],sessoes:o.sessoes||0,series:o.series||{},cargas:o.cargas||{},ultimo:o.ultimo||0};});
     S.progresso=m;markLoaded('progresso');render();},fail));
+  if(S.me&&(S.me.papel==='admin'||S.me.papel==='personal')){
+    unsubs.push(onValue(ref(rtdb,'anamneses'),function(s){S.anamneses=s.val()||{};render();},function(){S.anamneses={};}));
+  }
 }
 function pararDados(){
   unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];DB=null;
-  S.alunos=[];S.treinos=[];S.progresso={};S.ready=false;S.loaded={};S.dbErro=false;S.editor=null;
+  S.alunos=[];S.treinos=[];S.progresso={};S.ready=false;S.loaded={};S.dbErro=false;S.editor=null;S.anamneses={};S.verFicha=null;S.anam=null;
 }
 function markLoaded(k){S.loaded[k]=true;if(S.loaded.alunos&&S.loaded.treinos&&S.loaded.progresso)S.ready=true;}
 
@@ -1261,7 +1736,7 @@ async function criarPerfil(user){
 }
 function aplicarPerfil(uidAtual,v){
   var papel=PAPEIS[v.papel]?v.papel:'pendente';
-  S.me={uid:uidAtual,email:v.email||'',nome:v.nome||'',papel:papel,alunoId:v.alunoId||null,senhaTemporaria:!!v.senhaTemporaria};
+  S.me={uid:uidAtual,email:v.email||'',nome:v.nome||'',papel:papel,alunoId:v.alunoId||null,senhaTemporaria:!!v.senhaTemporaria,cref:v.cref||'',anamneseEm:v.anamneseEm||0};
   S.perfilStatus='ok';
   if(papel==='pendente'){pararDados();pararUsuarios();}
   else{
@@ -1302,7 +1777,7 @@ async function mudarPapel(uidAlvo,papel){
 async function mudarVinculo(uidAlvo,alunoId){
   var u=S.usuarios.find(function(x){return x.id===uidAlvo;});if(!u)return;
   if(alunoId==='__novo'){
-    var a={id:uid(),nome:nomeUsuario(u),objetivo:'',criadoEm:Date.now()};
+    var a=Object.assign({id:uid(),nome:nomeUsuario(u),objetivo:'',criadoEm:Date.now()},respDe(S.me.uid));
     S.alunos.push(a);persist('alunos',a.id,strip(a));alunoId=a.id;
   }
   try{await update(ref(rtdb,'usuarios/'+uidAlvo),{alunoId:alunoId||null});toast('Cadastro de treinos ligado.');}
@@ -1312,6 +1787,8 @@ document.addEventListener('change',function(ev){
   var el=ev.target;if(!el.dataset||!el.dataset.uact||!S.me||S.me.papel!=='admin')return;
   if(el.dataset.uact==='papel')mudarPapel(el.dataset.uid,el.value);
   else if(el.dataset.uact==='vinculo')mudarVinculo(el.dataset.uid,el.value);
+  else if(el.dataset.uact==='resp')mudarResp(el.dataset.aluno,el.value);
+  else if(el.dataset.uact==='cref')salvarCref(el.dataset.uid,el.value);
 });
 async function fazerLogin(){
   var email=($('#lg-email').value||'').trim(),senha=$('#lg-senha').value||'';
