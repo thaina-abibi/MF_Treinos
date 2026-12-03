@@ -384,6 +384,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rchip[aria-pressed="true"]{border-color:var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 18%,transparent)}
 @media (max-width:520px){.rlbl{display:none}.rin{justify-content:space-between}.ltab{font-size:2.3rem}.xcard{padding-left:56px}}
 @media (prefers-reduced-motion:reduce){.aacts .btn.gold.pronto{animation:none}}
+
+/* redefinição de senha */
+.rs-todos{background:var(--bg);border-radius:18px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rs-todos p{font-size:.9rem;margin-top:2px;max-width:60ch}
+.rs-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.rs-info{font-size:.85rem;color:var(--muted)}
+.rs-confirma{background:#FFF8E4;border:1.5px solid var(--gold);border-radius:14px;padding:12px}
+.rs-linha.rs-confirma{border-top:1.5px solid var(--gold)}
+.rs-confirma b{overflow-wrap:anywhere}
+:root[data-theme="dark"] .rs-confirma{background:rgba(242,183,46,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rs-confirma{background:rgba(242,183,46,.12)}}
 </style>
 
 
@@ -821,7 +832,7 @@ function usuariosView(){
   var np=us.filter(function(u){return u.papel==='pendente';}).length;
   var alunosOrd=S.alunos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);});
   var h='<section class="panel"><div><div class="eyebrow">Administrativo</div><h2>Usuários e acessos</h2>'+
-    '<p class="muted" style="margin-top:6px">Escolha o perfil de cada pessoa que entrou no app. Quem é aluno precisa estar ligado ao cadastro de treinos dele.</p></div>'+novoUserBloco();
+    '<p class="muted" style="margin-top:6px">Escolha o perfil de cada pessoa que entrou no app. Quem é aluno precisa estar ligado ao cadastro de treinos dele.</p></div>'+novoUserBloco()+resetTodosBloco(us);
   if(np)h+='<div class="u-alerta">'+np+(np===1?' pessoa aguardando':' pessoas aguardando')+' liberação.</div>';
   if(!us.length)h+='<div class="empty"><p class="muted">Ninguém entrou no app ainda.</p></div>';
   h+='<ul class="ulist">'+us.map(function(u){
@@ -837,7 +848,7 @@ function usuariosView(){
     }
     var aviso=u.papel==='aluno'&&!(u.alunoId&&alunoPorId(u.alunoId))?'<span class="u-tag warn">Sem cadastro ligado</span>':u.papel==='pendente'?'<span class="u-tag warn">Aguardando</span>':'';
     return '<li class="ucard"><div class="uhead"><span class="avatar">'+iniciais(nomeUsuario(u))+'</span><div class="ainfo"><b>'+esc(nomeUsuario(u))+(eu?' <span class="ex-tag">você</span>':'')+'</b><small>'+esc(u.email||'')+'</small></div>'+aviso+'</div>'+
-      '<div class="ugrid">'+sel+vin+'</div>'+(eu?'<p class="muted u-nota">Você não pode mudar o próprio perfil. Outro administrativo pode fazer isso.</p>':'')+'</li>';
+      '<div class="ugrid">'+sel+vin+'</div>'+resetLinha(u)+(eu?'<p class="muted u-nota">Você não pode mudar o próprio perfil. Outro administrativo pode fazer isso.</p>':'')+'</li>';
   }).join('')+'</ul></section>';
   return h;
 }
@@ -934,6 +945,73 @@ document.addEventListener('change',function(ev){
   render();
 });
 
+/* ---------- redefinição de senha pelo administrativo ---------- */
+function fmtDataHora(ms){var d=new Date(ms);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function alvosReset(){return S.usuarios.filter(function(u){return u.id!==S.me.uid&&u.email;});}
+function resetLinha(u){
+  if(!u.email)return '';
+  var info=u.resetEnviadoEm?'<span class="rs-info">Link de nova senha enviado em '+fmtDataHora(u.resetEnviadoEm)+'</span>':'';
+  if(S.resetConfirm===u.id){
+    return '<div class="rs-linha rs-confirma"><span>Enviar para <b>'+esc(u.email)+'</b> um link para criar uma nova senha?</span>'+
+      '<div class="acts"><button class="btn gold sm" data-act="resetSim" data-uid="'+esc(u.id)+'">Enviar link</button><button class="btn ghost sm" data-act="resetCancel">Cancelar</button></div></div>';
+  }
+  var busy=!!S.resetBusy[u.id]||!!S.resetTodos;
+  return '<div class="rs-linha"><button class="btn ghost sm" data-act="resetAsk" data-uid="'+esc(u.id)+'"'+(busy?' disabled':'')+'>'+(S.resetBusy[u.id]?'Enviando…':'Redefinir senha')+'</button>'+info+'</div>';
+}
+function resetTodosBloco(){
+  var n=alvosReset().length;
+  if(!n)return '';
+  if(S.resetTodos){
+    var r=S.resetTodos;
+    return '<div class="rs-todos" role="status"><div><b>Enviando links de nova senha…</b><p class="muted">'+r.feito+' de '+r.total+' enviados. Não feche esta tela.</p></div></div>';
+  }
+  if(S.resetConfirm==='__todos'){
+    return '<div class="rs-todos rs-confirma"><div><b>Redefinir a senha de '+n+(n===1?' colaborador':' colaboradores')+'?</b>'+
+      '<p class="muted">Cada pessoa recebe um e-mail com um link para criar uma nova senha. A senha atual continua valendo até ela criar a nova. Sua conta fica de fora.</p></div>'+
+      '<div class="acts"><button class="btn gold" data-act="resetTodosSim">Enviar para todos</button><button class="btn ghost" data-act="resetCancel">Cancelar</button></div></div>';
+  }
+  return '<div class="rs-todos"><div><b>Redefinir senhas</b><p class="muted">Envie por e-mail um link para a pessoa criar uma nova senha: no cartão de cada colaborador, ou para todos de uma vez.</p></div>'+
+    '<button class="btn ghost" data-act="resetTodosAsk">Redefinir senha de todos</button></div>';
+}
+function erroReset(e){
+  var c=(e&&e.code)||'';
+  return ({'auth/invalid-email':'E-mail inválido no cadastro.',
+    'auth/missing-email':'Este usuário não tem e-mail cadastrado.',
+    'auth/too-many-requests':'O Firebase limitou os envios por agora. Aguarde alguns minutos e tente de novo.',
+    'auth/network-request-failed':'Sem conexão. Verifique a internet.'})[c]||('Não foi possível enviar o link ('+(c||'erro desconhecido')+').');
+}
+async function enviarReset(u){
+  await sendPasswordResetEmail(auth,u.email);
+  /* quem redefine pelo e-mail já cria a própria senha, então não precisa trocar de novo no app */
+  try{await update(ref(rtdb,'usuarios/'+u.id),{resetEnviadoEm:Date.now(),senhaTemporaria:false});}catch(e){}
+}
+async function resetUm(uidAlvo){
+  var u=S.usuarios.find(function(x){return x.id===uidAlvo;});if(!u)return;
+  S.resetConfirm=null;S.resetBusy[u.id]=true;render();
+  try{await enviarReset(u);toast('Link de nova senha enviado para '+u.email+'.');}
+  catch(e){toast(erroReset(e));}
+  delete S.resetBusy[u.id];render();
+}
+async function resetTodos(){
+  var alvos=alvosReset();if(!alvos.length)return;
+  S.resetConfirm=null;S.resetTodos={feito:0,total:alvos.length};render();
+  var falhas=[],parou=null;
+  for(var i=0;i<alvos.length;i++){
+    try{await enviarReset(alvos[i]);}
+    catch(e){
+      if(e&&e.code==='auth/too-many-requests'){parou=alvos.length-i;break;}
+      falhas.push(nomeUsuario(alvos[i]));
+    }
+    S.resetTodos.feito++;render();
+    await new Promise(function(r){setTimeout(r,400);});
+  }
+  var ok=S.resetTodos.feito-falhas.length;S.resetTodos=null;
+  toast(ok+(ok===1?' link enviado':' links enviados')+
+    (falhas.length?'. Falhou: '+falhas.join(', '):'')+
+    (parou?'. O Firebase pausou os envios: '+(parou===1?'faltou 1 pessoa':'faltaram '+parou+' pessoas')+'. Tente de novo em alguns minutos':'')+'.');
+  render();
+}
+
 /* ---------- troca obrigatória da senha temporária ---------- */
 function trocarSenhaView(){
   var c='<h2>Crie sua senha</h2><p>Você entrou com uma senha temporária. Crie uma senha só sua para continuar.</p>'+
@@ -1005,6 +1083,11 @@ document.addEventListener('click',function(ev){
     case 'cancelNovo':S.novo=null;break;
     case 'fecharCriado':S.criado=null;break;
     case 'copiarAcesso':copiarAcesso();return;
+    case 'resetAsk':S.resetConfirm=d.uid;break;
+    case 'resetCancel':S.resetConfirm=null;break;
+    case 'resetSim':resetUm(d.uid);return;
+    case 'resetTodosAsk':S.resetConfirm='__todos';break;
+    case 'resetTodosSim':resetTodos();return;
     case 'selAluno':S.sel=d.id;S.editor=null;S.importar=null;S.confirm=null;break;
     case 'addAluno':addAluno();return;
     case 'delAlunoAsk':S.confirm='a:'+d.id;break;
@@ -1055,7 +1138,7 @@ document.addEventListener('keydown',function(ev){
 });
 
 /* ---------- autenticação (e-mail e senha) ---------- */
-Object.assign(S,{novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
+Object.assign(S,{resetConfirm:null,resetBusy:{},resetTodos:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
 var CONFIG_OK=firebaseConfig.apiKey&&firebaseConfig.apiKey.indexOf('COLE_')!==0;
 var app=null,auth=null,rtdb=null,unsubs=[];
 var HERO='<div class="hero-bar" aria-hidden="true"><svg viewBox="0 0 500 200"><rect x="10" y="94" width="480" height="12" rx="6" fill="var(--steel)"/><rect x="140" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect x="348" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect class="pl l1" style="--from:-30px" x="118" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl l2" style="--from:-30px" x="94" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl l3" style="--from:-30px" x="72" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl l4" style="--from:-30px" x="54" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/><rect class="pl r1" style="--from:30px" x="362" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl r2" style="--from:30px" x="386" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl r3" style="--from:30px" x="410" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl r4" style="--from:30px" x="432" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/></svg></div>';
