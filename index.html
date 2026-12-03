@@ -670,6 +670,26 @@ body.tem-tabbar #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .pf-passo{display:flex;gap:6px;flex-wrap:wrap}
 .pf-passo .dchip[aria-checked="true"]{background:var(--accent);color:var(--on-accent)}
 @media (max-width:380px){.stepper button{min-width:46px}.stepper input{width:66px}}
+
+/* aba Usuários: filtro, etiquetas e atalhos */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.u-filtros{display:flex;flex-direction:column;gap:10px}
+.u-busca input{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235C636E' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;padding-left:40px}
+.u-n{font-weight:600;opacity:.7;font-size:.82rem}
+.u-tag.temp{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.uhead .u-tag+.u-tag{margin-left:-6px}
+.dup-box{background:#FFF8E4;border:1.5px solid var(--gold);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:.92rem}
+.dup-box.dup-alerta{background:#FDE7E5;border-color:#E3A29C}
+.dup-box small{font-weight:500;color:var(--muted)}
+:root[data-theme="dark"] .dup-box{background:rgba(242,183,46,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dup-box{background:rgba(242,183,46,.12)}}
+.u-atalhos{display:flex;gap:8px;flex-wrap:wrap}
+.u-at{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:.35rem .85rem;font-size:.85rem;font-weight:700;min-height:36px;color:var(--ink)}
+.u-at:hover{border-color:var(--ink)}
+.u-at.ok{color:var(--ok)}.u-at.pend{color:#8A5A00;background:#FBEFC9;border-color:transparent}.u-at.alerta{color:#8C1D16;background:#FDE7E5;border-color:transparent}
+.rs-lista li .btn{margin-left:auto}
+.ucard input::placeholder{color:var(--muted);opacity:.55;font-style:italic}
+.ex-confirma .imp-check{font-weight:600;font-size:.9rem}
 </style>
 
 
@@ -1339,8 +1359,8 @@ function selectResp(attr,atual){
 }
 function camposUser(u){
   if(u.papel==='personal'||u.papel==='admin'){
-    return '<label class="f">CREF<input id="cref-'+esc(u.id)+'" data-uact="cref" data-uid="'+esc(u.id)+'" value="'+esc(u.cref||'')+'" placeholder="000000-G/SP" autocomplete="off"></label>'+
-      '<label class="f">WhatsApp (para os alunos)<input id="tel-'+esc(u.id)+'" data-uact="tel" data-uid="'+esc(u.id)+'" inputmode="tel" value="'+esc(u.telefone||'')+'" placeholder="(00) 00000-0000" autocomplete="off"></label>';
+    return '<label class="f">CREF<input id="cref-'+esc(u.id)+'" data-uact="cref" data-uid="'+esc(u.id)+'" value="'+esc(u.cref||'')+'" placeholder="Ex.: 123456-G/SP" autocomplete="off"></label>'+
+      '<label class="f">WhatsApp (para os alunos)<input id="tel-'+esc(u.id)+'" data-uact="tel" data-uid="'+esc(u.id)+'" inputmode="tel" value="'+esc(u.telefone||'')+'" placeholder="Ex.: (11) 98765-4321" autocomplete="off"></label>';
   }
   if(u.papel==='aluno'&&u.alunoId&&alunoPorId(u.alunoId)){
     return selectResp('data-uact="resp" data-aluno="'+esc(u.alunoId)+'"',alunoPorId(u.alunoId).responsavelUid||'');
@@ -1353,6 +1373,7 @@ async function mudarResp(alunoId,uidResp){
 }
 async function salvarTel(uidAlvo,v){
   v=mascarar('tel',v);
+  var u0=S.usuarios.find(function(x){return x.id===uidAlvo;});if(u0&&(u0.telefone||'')===v)return;
   try{
     await update(ref(rtdb,'usuarios/'+uidAlvo),{telefone:v||null});
     S.alunos.filter(function(a){return a.responsavelUid===uidAlvo;}).forEach(function(a){update(ref(rtdb,'alunos/'+a.id),{responsavelTel:v||null}).catch(function(){});});
@@ -1361,6 +1382,7 @@ async function salvarTel(uidAlvo,v){
 }
 async function salvarCref(uidAlvo,v){
   v=String(v||'').trim().toUpperCase();
+  var u0=S.usuarios.find(function(x){return x.id===uidAlvo;});if(u0&&(u0.cref||'')===v)return;
   try{
     await update(ref(rtdb,'usuarios/'+uidAlvo),{cref:v||null});
     S.alunos.filter(function(a){return a.responsavelUid===uidAlvo;}).forEach(function(a){update(ref(rtdb,'alunos/'+a.id),{responsavelCref:v||null}).catch(function(){});});
@@ -2074,13 +2096,26 @@ function pendenteView(){
   return '<section class="entry"><div class="entry-card auth-card"><div class="entry-copy">'+c+'</div>'+HERO+'</div></section>';
 }
 function usuariosView(){
-  var us=S.usuarios.filter(function(u){return u.papel!=='excluido';}).sort(function(a,b){return (ORDEM_PAPEL[a.papel]||0)-(ORDEM_PAPEL[b.papel]||0)||nomeUsuario(a).localeCompare(nomeUsuario(b));});
-  var np=us.filter(function(u){return u.papel==='pendente';}).length;
+  var todos=S.usuarios.filter(function(u){return u.papel!=='excluido';});
+  var us=todos.filter(function(u){
+    var f=S.uFiltro||'todos';
+    if(f==='temp'){if(!u.senhaTemporaria)return false;}else if(f!=='todos'&&u.papel!==f)return false;
+    var q=normNome(S.uBusca||'');if(!q)return true;
+    return normNome(nomeUsuario(u)).indexOf(q)>-1||String(u.email||'').toLowerCase().indexOf(String(S.uBusca).trim().toLowerCase())>-1;
+  }).sort(function(a,b){return (ORDEM_PAPEL[a.papel]||0)-(ORDEM_PAPEL[b.papel]||0)||nomeUsuario(a).localeCompare(nomeUsuario(b));});
+  var np=todos.filter(function(u){return u.papel==='pendente';}).length;
   var alunosOrd=S.alunos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);});
   var h='<section class="panel"><div><div class="eyebrow">Administrativo</div><h2>Usuários e acessos</h2>'+
     '<p class="muted" style="margin-top:6px">Escolha o perfil de cada pessoa que entrou no app. Quem é aluno precisa estar ligado ao cadastro de treinos dele.</p></div>'+novoUserBloco()+resetTodosBloco(us);
   if(np)h+='<div class="u-alerta">'+np+(np===1?' pessoa aguardando':' pessoas aguardando')+' liberação.</div>';
-  if(!us.length)h+='<div class="empty"><p class="muted">Ninguém entrou no app ainda.</p></div>';
+  var cont=function(f){return todos.filter(function(u){return f==='todos'||(f==='temp'?u.senhaTemporaria:u.papel===f);}).length;};
+  h+='<div class="u-filtros"><label class="f u-busca"><span class="sr">Buscar usuário</span><input id="ub-busca" data-ubusca="1" type="search" placeholder="Buscar por nome ou e-mail" value="'+esc(S.uBusca||'')+'" autocomplete="off"></label>'+
+    '<div class="dchips" role="group" aria-label="Filtrar por perfil">'+[['todos','Todos'],['pendente','Pendentes'],['aluno','Alunos'],['personal','Personal'],['admin','Administrativo'],['temp','Senha temporária']].map(function(x){
+      var at=(S.uFiltro||'todos')===x[0],n=cont(x[0]);
+      return (x[0]==='todos'||n)?'<button class="dchip" data-act="uFiltro" data-v="'+x[0]+'" aria-pressed="'+at+'">'+x[1]+' <span class="u-n">'+n+'</span></button>':'';
+    }).join('')+'</div></div>';
+  if(!todos.length)h+='<div class="empty"><p class="muted">Ninguém entrou no app ainda.</p></div>';
+  else if(!us.length)h+='<div class="empty"><p class="muted">Nenhum usuário encontrado com esse filtro.</p><button class="btn ghost sm" data-act="uLimpar">Limpar busca</button></div>';
   h+='<ul class="ulist">'+us.map(function(u){
     var eu=u.id===S.me.uid;
     var sel='<label class="f">Perfil<select data-uact="papel" data-uid="'+esc(u.id)+'"'+(eu?' disabled':'')+'>'+
@@ -2093,11 +2128,32 @@ function usuariosView(){
         '<option value="__novo">+ Criar cadastro com o nome "'+esc(nomeUsuario(u))+'"</option></select></label>';
     }
     vin+=camposUser(u);
-    var aviso=u.papel==='aluno'&&!(u.alunoId&&alunoPorId(u.alunoId))?'<span class="u-tag warn">Sem cadastro ligado</span>':u.papel==='pendente'?'<span class="u-tag warn">Aguardando</span>':'';
+    var ligado=u.papel==='aluno'&&u.alunoId&&alunoPorId(u.alunoId);
+    var aviso=(u.papel==='aluno'&&!ligado?'<span class="u-tag warn">Sem cadastro ligado</span>':u.papel==='pendente'?'<span class="u-tag warn">Aguardando</span>':'')+
+      (u.senhaTemporaria&&u.papel!=='pendente'?'<span class="u-tag temp" title="Ainda não entrou para criar a senha definitiva">Senha temporária</span>':'');
+    var extra='';
+    if(u.papel==='aluno'&&!ligado&&S.dupUser!==u.id){
+      var sug=alunosParecidos(nomeUsuario(u)).filter(function(a){return !loginDoAluno(a.id,u.id);});
+      if(sug.length)extra='<div class="dup-box"><span>Já existe cadastro de treinos com nome parecido. É a mesma pessoa?</span><div class="acts">'+
+        sug.map(function(a){return '<button class="btn ghost sm" data-act="ligarSug" data-uid="'+esc(u.id)+'" data-aluno="'+esc(a.id)+'">Ligar a '+esc(a.nome)+' <small>('+descAluno(a,u.id)+')</small></button>';}).join('')+'</div></div>';
+    }
+    if(S.dupUser===u.id){
+      var cands=alunosParecidos(nomeUsuario(u));
+      extra='<div class="dup-box dup-alerta"><span>Antes de criar outro cadastro com o nome <b>'+esc(nomeUsuario(u))+'</b>, veja os que já existem:</span><div class="acts">'+
+        cands.map(function(a){return '<button class="btn ghost sm" data-act="ligarSug" data-uid="'+esc(u.id)+'" data-aluno="'+esc(a.id)+'">Usar '+esc(a.nome)+' <small>('+descAluno(a,u.id)+')</small></button>';}).join('')+
+        '<button class="btn danger sm" data-act="dupCriar" data-uid="'+esc(u.id)+'">Criar outro mesmo assim</button><button class="btn ghost sm" data-act="dupCancel">Cancelar</button></div></div>';
+    }
+    if(ligado){
+      var ficha=S.anamneses[u.alunoId],nav=avDoAluno(u.alunoId).length;
+      extra+='<div class="u-atalhos"><button class="u-at '+(ficha?(ficha.parqAlerta?'alerta':'ok'):'pend')+'" data-act="irAluno" data-dest="ficha" data-aluno="'+esc(u.alunoId)+'">'+
+        (ficha?(ficha.parqAlerta?'Anamnese: atenção no PAR-Q':'Anamnese em dia · '+fmtDia(ficha.preenchidoEm)):'Anamnese pendente')+'</button>'+
+        '<button class="u-at" data-act="irAluno" data-dest="aval" data-aluno="'+esc(u.alunoId)+'">'+(nav?nav+(nav===1?' avaliação':' avaliações'):'Avaliação física')+'</button>'+
+        '<button class="u-at" data-act="irAluno" data-dest="treinos" data-aluno="'+esc(u.alunoId)+'">'+(function(n){return n+(n===1?' treino':' treinos');})(treinosDe(u.alunoId).length)+'</button></div>';
+    }
     return '<li class="ucard"><div class="uhead"><span class="avatar">'+iniciais(nomeUsuario(u))+'</span><div class="ainfo"><b>'+esc(nomeUsuario(u))+(eu?' <span class="ex-tag">você</span>':'')+'</b><small>'+esc(u.email||'')+'</small></div>'+aviso+'</div>'+
-      '<div class="ugrid">'+sel+vin+'</div>'+resetLinha(u)+(eu?'<p class="muted u-nota">Você não pode mudar o próprio perfil. Outro administrativo pode fazer isso.</p>':'')+'</li>';
+      '<div class="ugrid">'+sel+vin+'</div>'+extra+resetLinha(u)+(eu?'<p class="muted u-nota">Você não pode mudar o próprio perfil. Outro administrativo pode fazer isso.</p>':'')+'</li>';
   }).join('')+'</ul>'+(function(){var ne=S.usuarios.filter(function(u){return u.papel==='excluido';}).length;
-    return ne?'<p class="muted u-nota">'+ne+(ne===1?' acesso excluído':' acessos excluídos')+'. Para devolver o acesso a alguém, crie o usuário de novo com o mesmo e-mail.</p>':'';})()+'</section>';
+    return ne?'<p class="muted u-nota">'+ne+(ne===1?' acesso excluído':' acessos excluídos')+'. Quem foi excluído com a chave guardada pode voltar: crie o usuário de novo com o mesmo e-mail.</p>':'';})()+'</section>';
   return h;
 }
 
@@ -2137,10 +2193,27 @@ async function migrarAcesso(email,senha){
   }catch(e){}
 }
 
+/* ---------- cadastros parecidos (evita duplicar alunos) ---------- */
+function normNome(n){return String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();}
+function nomesParecidos(a,b){
+  a=normNome(a);b=normNome(b);if(!a||!b)return false;if(a===b)return true;
+  var ta=a.split(' '),tb=b.split(' ');
+  if(ta.length>1&&tb.length>1&&ta[0]===tb[0]&&ta[ta.length-1]===tb[tb.length-1])return true;
+  return (' '+b+' ').indexOf(' '+a+' ')>-1||(' '+a+' ').indexOf(' '+b+' ')>-1;
+}
+function alunosParecidos(nome,exceto){return S.alunos.filter(function(a){return a.id!==exceto&&nomesParecidos(a.nome,nome);});}
+function loginDoAluno(alunoId,excetoUid){return S.usuarios.find(function(u){return u.papel==='aluno'&&u.alunoId===alunoId&&u.id!==excetoUid;});}
+function descAluno(a,excetoUid){
+  var n=treinosDe(a.id).length,l=loginDoAluno(a.id,excetoUid);
+  return n+(n===1?' treino':' treinos')+(l?' · já ligado a '+esc(l.email||nomeUsuario(l)):' · sem login');
+}
+
 /* ---------- exclusão de usuários pelo administrativo ---------- */
 function excluirConfirma(u){
   var temDados=u.papel==='aluno'&&u.alunoId&&alunoPorId(u.alunoId);
+  var guardar=!!S.exGuardar;
   return '<div class="rs-linha rs-confirma ex-confirma"><span>Excluir o acesso de <b>'+esc(nomeUsuario(u))+'</b>? A pessoa não consegue mais entrar no app.</span>'+
+    '<button class="imp-check" data-act="exGuardar" aria-pressed="'+guardar+'"><span class="box" aria-hidden="true">✓</span>Guardar a chave de acesso para poder reativar este e-mail depois</button>'+
     '<div class="acts"><button class="btn danger sm" data-act="excluirSim" data-uid="'+esc(u.id)+'">Excluir acesso</button>'+
     (temDados?'<button class="btn danger sm" data-act="excluirTudo" data-uid="'+esc(u.id)+'">Excluir acesso, treinos e ficha</button>':'')+
     '<button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button></div></div>';
@@ -2149,8 +2222,10 @@ async function excluirUsuario(uidAlvo,comDados){
   var u=S.usuarios.find(function(x){return x.id===uidAlvo;});S.confirm=null;
   if(!u||uidAlvo===S.me.uid){render();return;}
   try{
+    var guardar=!!S.exGuardar;S.exGuardar=false;
     if(u.email){try{await remove(ref(rtdb,'login/'+await hashEmail(u.email)));}catch(e){}}
-    await set(ref(rtdb,'usuarios/'+uidAlvo),{email:u.email||'',nome:u.nome||'',papel:'excluido',excluidoEm:Date.now(),excluidoPor:S.me.uid});
+    if(!guardar){try{await remove(ref(rtdb,'chaves/'+uidAlvo));}catch(e){}}
+    await set(ref(rtdb,'usuarios/'+uidAlvo),{email:u.email||'',nome:u.nome||'',papel:'excluido',excluidoEm:Date.now(),excluidoPor:S.me.uid,chaveGuardada:guardar});
     if(comDados&&u.alunoId&&alunoPorId(u.alunoId)){
       var aid=u.alunoId;delAluno(aid);
       try{await remove(ref(rtdb,'anamneses/'+aid));}catch(e){}
@@ -2198,6 +2273,9 @@ function novoUserBloco(){
     '<label class="f">E-mail<input id="nu-email" type="email" inputmode="email" autocomplete="off" placeholder="email@exemplo.com"></label>'+
     '<label class="f">Perfil<select data-nact="papel">'+['aluno','personal','admin'].map(function(pp){return '<option value="'+pp+'"'+(n.papel===pp?' selected':'')+'>'+PAPEIS[pp]+'</option>';}).join('')+'</select></label>'+vin+'</div>'+
     (n.erro?'<p class="nu-erro" role="alert">'+esc(n.erro)+'</p>':'')+
+    (n.dup&&n.dup.length?'<div class="dup-box dup-alerta" role="alert"><span>Já existe cadastro de treinos com nome parecido. Use o existente para não duplicar:</span><div class="acts">'+
+      n.dup.map(function(id){var a=alunoPorId(id);return a?'<button type="button" class="btn ghost sm" data-act="nuUsar" data-aluno="'+esc(id)+'">Usar '+esc(a.nome)+' <small>('+descAluno(a)+')</small></button>':'';}).join('')+
+      '<button type="button" class="btn danger sm" data-act="nuCriarMesmo">Criar outro mesmo assim</button></div></div>':'')+
     '<div class="acts"><button type="submit" class="btn gold"'+(n.busy?' disabled':'')+'>'+(n.busy?'Criando…':'Criar e gerar senha temporária')+'</button><button type="button" class="btn ghost" data-act="cancelNovo">Cancelar</button></div></form>';
 }
 function erroCriar(e){
@@ -2212,7 +2290,11 @@ async function criarUsuario(){
   var n=S.novo,nome=(($('#nu-nome')||{}).value||'').trim(),email=(($('#nu-email')||{}).value||'').trim().toLowerCase();
   if(!nome){n.erro='Digite o nome da pessoa.';S.focus='#nu-nome';render();return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){n.erro='Digite um e-mail válido.';S.focus='#nu-email';render();return;}
-  n.busy=true;n.erro='';render();
+  if(n.papel==='aluno'&&n.vinculo==='__novo'&&!n.dupOk){
+    var par=alunosParecidos(nome);
+    if(par.length){n.dup=par.map(function(a){return a.id;});n.erro='';render();return;}
+  }
+  n.dup=null;n.busy=true;n.erro='';render();
   var senha=gerarSenha(),chave=gerarChave(),novoUid=null,sec=null;
   /* conta criada numa instância separada para não desconectar o administrativo */
   try{
@@ -2226,7 +2308,7 @@ async function criarUsuario(){
     var ex=e&&e.code==='auth/email-already-in-use'&&S.usuarios.find(function(u){return u.papel==='excluido'&&(u.email||'').toLowerCase()===email;});
     var chEx=null;
     if(ex){try{chEx=(await get(ref(rtdb,'chaves/'+ex.id))).val();}catch(x){}}
-    if(!ex||!chEx){n.busy=false;n.erro=ex?'Este e-mail já teve acesso antes da atualização e não dá para reativar por aqui.':erroCriar(e);render();return;}
+    if(!ex||!chEx){n.busy=false;n.erro=ex?'Este e-mail já teve acesso e a chave foi apagada na exclusão, então não dá para reativá-lo. Cadastre a pessoa com outro e-mail.':erroCriar(e);render();return;}
     novoUid=ex.id;chave=chEx;
   }
   if(sec){try{await deleteApp(sec);}catch(e){}}
@@ -2294,7 +2376,7 @@ function resetTodosBloco(){
     var lista=S.loteSenhas;
     return '<div class="rs-todos rs-ok"><div style="flex:1;min-width:0"><b>'+lista.length+(lista.length===1?' senha nova gerada':' senhas novas geradas')+'</b>'+
       '<p class="muted">Envie para cada pessoa. As senhas só aparecem agora; ao entrar, cada uma cria a própria senha.</p>'+
-      '<ul class="rs-lista">'+lista.map(function(x){return '<li><span class="ainfo"><b>'+esc(x.nome)+'</b><small>'+esc(x.email)+'</small></span><code class="nu-senha">'+esc(x.senha)+'</code></li>';}).join('')+'</ul>'+
+      '<ul class="rs-lista">'+lista.map(function(x,i){return '<li><span class="ainfo"><b>'+esc(x.nome)+'</b><small>'+esc(x.email)+'</small></span><code class="nu-senha">'+esc(x.senha)+'</code><button class="btn ghost sm" data-act="copiarSenhaLote" data-i="'+i+'">Copiar</button></li>';}).join('')+'</ul>'+
       (S.loteFalhas&&S.loteFalhas.length?'<p class="nu-erro">Não deu certo para: '+esc(S.loteFalhas.join(', '))+'</p>':'')+
       '<div class="acts" style="margin-top:12px"><button class="btn gold" data-act="copiarSenhas">Copiar todas as mensagens</button><button class="btn ghost" data-act="fecharSenhas">Concluir</button></div></div></div>';
   }
@@ -2415,7 +2497,7 @@ function render(){
   var vk=S.auth+'|'+(S.ready?1:0)+'|'+(S.me?S.me.papel:'')+S.aba+'|'+(S.editor?1:0)+(S.importar?'i':'')+'|'+S.sel+'|'+S.alunoId;
   if(vk!==render._k){render._k=vk;app.classList.add('enter');clearTimeout(render._t);render._t=setTimeout(function(){app.classList.remove('enter');},500);}
   Array.prototype.forEach.call(app.querySelectorAll('input[id]:not([type=file])'),function(el){
-    if(el.id in saved&&(el.id==='novo-nome'||el.id==='novo-obj'||/^(lg|imp|pf|nu|ns|cg|cref|av|tel)-/.test(el.id))&&el.value!==saved[el.id])el.value=saved[el.id];
+    if(el.id in saved&&(el.id==='novo-nome'||el.id==='novo-obj'||/^(lg|imp|pf|nu|ns|cg|cref|av|tel|ub)-/.test(el.id))&&el.value!==saved[el.id])el.value=saved[el.id];
   });
   pintarDescanso();
   if(S.avEd)avAtualizarCalculos();
@@ -2447,6 +2529,16 @@ document.addEventListener('click',function(ev){
     case 'resetTodosSim':resetTodos();return;
     case 'copiarSenhaUm':copiarSenhaUm(d.uid);return;
     case 'copiarSenhas':copiarSenhas();return;
+    case 'copiarSenhaLote':var xl=S.loteSenhas&&S.loteSenhas[+d.i];if(xl)copiarTexto(textoNovaSenha({nome:xl.nome,email:xl.email},xl.senha),'Mensagem de '+xl.nome.split(' ')[0]+' copiada.');return;
+    case 'uFiltro':S.uFiltro=d.v;break;
+    case 'uLimpar':S.uBusca='';S.uFiltro='todos';break;
+    case 'ligarSug':S.dupUser=null;mudarVinculo(d.uid,d.aluno);return;
+    case 'dupCriar':S.dupOk=true;mudarVinculo(d.uid,'__novo');return;
+    case 'dupCancel':S.dupUser=null;break;
+    case 'nuUsar':if(S.novo){S.novo.vinculo=d.aluno;S.novo.dup=null;criarUsuario();}return;
+    case 'nuCriarMesmo':if(S.novo){S.novo.dupOk=true;criarUsuario();}return;
+    case 'exGuardar':S.exGuardar=!S.exGuardar;break;
+    case 'irAluno':S.aba='treinos';S.sel=d.aluno;S.editor=null;S.importar=null;S.confirm=null;S.verHist=null;S.verFicha=d.dest==='ficha'?d.aluno:null;S.verAval=d.dest==='aval'?d.aluno:null;S.avEd=null;window.scrollTo(0,0);break;
     case 'fecharSenhas':S.novasSenhas={};S.loteSenhas=null;S.loteFalhas=null;break;
     case 'selAluno':S.verHist=null;S.sel=d.id;S.editor=null;S.importar=null;S.confirm=null;S.verFicha=null;S.verAval=null;S.avEd=null;break;
     case 'verHist':S.verHist=d.id;S.verAval=null;S.verFicha=null;S.editor=null;S.importar=null;S.confirm=null;window.scrollTo(0,0);break;
@@ -2470,7 +2562,7 @@ document.addEventListener('click',function(ev){
     case 'fecharFicha':S.verFicha=null;S.confirm=null;break;
     case 'imprimirFicha':window.print();return;
     case 'assinarFicha':assinarFicha(d.id);return;
-    case 'excluirAsk':S.confirm='ex:'+d.uid;break;
+    case 'excluirAsk':S.confirm='ex:'+d.uid;S.exGuardar=false;break;
     case 'excluirSim':excluirUsuario(d.uid,false);return;
     case 'excluirTudo':excluirUsuario(d.uid,true);return;
     case 'refazerAsk':S.confirm='fi:'+d.id;break;
@@ -2554,12 +2646,16 @@ document.addEventListener('input',function(ev){
   if(el.dataset.pse&&S.modalPSE){S.modalPSE.obs=el.value;}
   if(el.dataset.uact==='tel'&&String(ev.inputType||'').indexOf('delete')!==0){var m=mascarar('tel',el.value);if(m!==el.value)el.value=m;}
 });
+document.addEventListener('input',function(ev){
+  var el=ev.target;if(!el.dataset||!el.dataset.ubusca)return;
+  S.uBusca=el.value;clearTimeout(S._ubT);S._ubT=setTimeout(render,150);
+});
 document.addEventListener('keydown',function(ev){
   if(ev.key==='Enter'&&(ev.target.id==='novo-nome'||ev.target.id==='novo-obj')){ev.preventDefault();addAluno();}
 });
 
 /* ---------- autenticação (e-mail e senha) ---------- */
-Object.assign(S,{hist:{},verHist:null,modalPSE:null,rolarPara:null,avaliacoes:{},avAluno:{},verAval:null,avEd:null,alunoAba:null,avAberta:null,fotosCache:{},anamneses:{},verFicha:null,resetConfirm:null,resetBusy:{},resetTodos:null,novasSenhas:{},loteSenhas:null,loteFalhas:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
+Object.assign(S,{uBusca:'',uFiltro:'todos',dupUser:null,dupOk:false,exGuardar:false,hist:{},verHist:null,modalPSE:null,rolarPara:null,avaliacoes:{},avAluno:{},verAval:null,avEd:null,alunoAba:null,avAberta:null,fotosCache:{},anamneses:{},verFicha:null,resetConfirm:null,resetBusy:{},resetTodos:null,novasSenhas:{},loteSenhas:null,loteFalhas:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
 var CONFIG_OK=firebaseConfig.apiKey&&firebaseConfig.apiKey.indexOf('COLE_')!==0;
 var app=null,auth=null,rtdb=null,unsubs=[];
 var HERO='<div class="hero-bar" aria-hidden="true"><svg viewBox="0 0 500 200"><rect x="10" y="94" width="480" height="12" rx="6" fill="var(--steel)"/><rect x="140" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect x="348" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect class="pl l1" style="--from:-30px" x="118" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl l2" style="--from:-30px" x="94" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl l3" style="--from:-30px" x="72" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl l4" style="--from:-30px" x="54" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/><rect class="pl r1" style="--from:30px" x="362" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl r2" style="--from:30px" x="386" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl r3" style="--from:30px" x="410" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl r4" style="--from:30px" x="432" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/></svg></div>';
@@ -2692,7 +2788,6 @@ async function mudarPapel(uidAlvo,papel){
   var dados={papel:papel};
   if(papel==='aluno'){
     var al=u.alunoId&&alunoPorId(u.alunoId);
-    if(!al){al=S.alunos.find(function(a){return a.nome.trim().toLowerCase()===nomeUsuario(u).trim().toLowerCase();});}
     dados.alunoId=al?al.id:null;
   } else dados.alunoId=null;
   try{await update(ref(rtdb,'usuarios/'+uidAlvo),dados);toast(nomeUsuario(u)+' agora é '+PAPEIS[papel]+'.');}
@@ -2700,6 +2795,8 @@ async function mudarPapel(uidAlvo,papel){
 }
 async function mudarVinculo(uidAlvo,alunoId){
   var u=S.usuarios.find(function(x){return x.id===uidAlvo;});if(!u)return;
+  if(alunoId==='__novo'&&!S.dupOk&&alunosParecidos(nomeUsuario(u)).length){S.dupUser=uidAlvo;render();return;}
+  S.dupOk=false;S.dupUser=null;
   if(alunoId==='__novo'){
     var a=Object.assign({id:uid(),nome:nomeUsuario(u),objetivo:'',criadoEm:Date.now()},respDe(S.me.uid));
     S.alunos.push(a);persist('alunos',a.id,strip(a));alunoId=a.id;
