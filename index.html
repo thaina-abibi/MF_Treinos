@@ -590,7 +590,7 @@ button.av-card:hover{border-color:var(--ink)}
 .net.off{background:#FDE7E5;color:#8C1D16}
 .net.sync{background:#FBEFC9;color:#6B4500}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tb-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tb-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 .tabbar button{border:0;background:transparent;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:.78rem;color:var(--muted);-webkit-tap-highlight-color:transparent}
 .tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-current="page"]{color:var(--ink)}
@@ -690,6 +690,56 @@ body.tem-tabbar #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .rs-lista li .btn{margin-left:auto}
 .ucard input::placeholder{color:var(--muted);opacity:.55;font-style:italic}
 .ex-confirma .imp-check{font-weight:600;font-size:.9rem}
+
+/* aluno: sem treino, progressão e perfil */
+.st-card{display:flex;gap:14px;align-items:flex-start;background:var(--primary-soft);border:1.5px solid var(--gold);border-radius:18px;padding:16px}
+.st-ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--navy);display:grid;place-items:center}
+.st-ico svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round}
+.st-lbl{display:block;font-size:.75rem;font-weight:800;color:var(--muted)}
+.st-card b{display:block;font-size:1.1rem;margin:2px 0 4px}
+.pf-sec{display:flex;flex-direction:column;gap:10px}
+.pf-sec>h3,.pf-info h3,.pf-conta h3{font-size:1.1rem}
+.st-acoes{display:flex;flex-direction:column;gap:8px}
+.st-acao{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:60px}
+.st-acao:hover{border-color:var(--ink)}
+.st-acao svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-acao small{display:block;color:var(--muted);font-size:.82rem}
+.pp-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.pp-form .btn{min-height:46px}
+.pp-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.pp-lista li{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.pp-lista li span{color:var(--muted);font-size:.9rem}
+.pp-lista li b{font-variant-numeric:tabular-nums}
+.pp-lista li small{font-size:.82rem;color:var(--muted);font-weight:700}
+.pp-lista small.sobe{color:#9A6400}.pp-lista small.desce{color:var(--ok)}
+.pp-del{border:0;background:transparent;color:var(--muted);min-width:36px;min-height:36px;border-radius:10px}
+.pp-del:hover{background:var(--bg);color:var(--danger)}
+.prog select{appearance:none;-webkit-appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235C636E' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px;cursor:pointer;font-weight:700}
+.gf-um{grid-template-columns:1fr}
+.av-dica{font-size:.88rem;margin-top:-6px}
+.av-dica .linkbtn{padding:0;min-height:0;font-size:inherit}
+.pf-cfg{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.cfg-linha,.sw-linha{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line)}
+.pf-cfg>:first-child{border-top:0}
+.cfg-linha{flex-wrap:wrap}
+.sw-txt{flex:1;min-width:180px}
+.sw-txt small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.sw-estado{font-size:.78rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.sw-linha[aria-checked="true"] .sw-estado{color:var(--ok)}
+.sw-linha .sw{flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background-color .2s}
+.sw-linha .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw-linha[aria-checked="true"] .sw{background:var(--gold)}
+.sw-linha[aria-checked="true"] .sw::after{transform:translateX(18px)}
+.sw-linha[disabled]{opacity:.55}
+.pf-acao{border:1.5px solid var(--gold);background:var(--primary-soft);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pf-acao .btn{align-self:stretch}
+.pf-info{padding:4px 2px}
+.pf-info p{color:var(--muted);font-size:.9rem;line-height:1.55;margin-top:4px}
+.pf-conta{margin-top:18px;padding-top:18px;border-top:2px dashed var(--line);display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.pf-conta .btn{min-height:50px}
+.pf .pf-sair{color:var(--danger);box-shadow:inset 0 0 0 1.5px currentColor;align-self:stretch}
+.tabbar button span{font-size:.72rem}
+@media (max-width:520px){.pp-form{grid-template-columns:1fr 1fr}.pp-form .btn{grid-column:1/-1}}
 </style>
 
 
@@ -804,7 +854,7 @@ function strip(o){var c={};for(var k in o){if(k!=='id')c[k]=o[k];}return c;}
 function persist(col,id,data){
   if(!DB){saveLocal();return;}
   var k=col+'/'+id;
-  var naFila=col==='progresso'||col==='historico';
+  var naFila=col==='progresso'||col==='historico'||col==='pesos';
   if(naFila)filaAdd(k,data);
   queues[k]=(queues[k]||Promise.resolve()).then(function(){
     return data?DB.ref(k).set(data):DB.ref(k).remove();
@@ -828,7 +878,7 @@ function salvarCacheAluno(){
   if(!S.me||S.me.papel!=='aluno'||!S.me.alunoId||!S.ready)return;
   var aid=S.me.alunoId,ts=S.treinos.filter(function(t){return t.alunoId===aid;}),pr={};
   ts.forEach(function(t){if(S.progresso[t.id])pr[t.id]=S.progresso[t.id];});
-  lsSet(cacheChave(),JSON.stringify({alunos:S.alunos.filter(function(a){return a.id===aid;}),treinos:ts,progresso:pr,avAluno:S.avAluno||{},hist:S.hist[aid]||{},em:Date.now()}));
+  lsSet(cacheChave(),JSON.stringify({alunos:S.alunos.filter(function(a){return a.id===aid;}),treinos:ts,progresso:pr,avAluno:S.avAluno||{},hist:S.hist[aid]||{},pesos:S.pesos[aid]||{},em:Date.now()}));
 }
 function lerCacheAluno(){try{return JSON.parse(lsGet(cacheChave())||'null');}catch(e){return null;}}
 
@@ -903,7 +953,7 @@ function header(){
       '<button data-act="aba" data-v="treinos" aria-pressed="'+(S.aba!=='usuarios')+'">Treinos</button>'+
       '<button data-act="aba" data-v="usuarios" aria-pressed="'+(S.aba==='usuarios')+'">Usuários'+(np?'<span class="badge">'+np+'</span>':'')+'</button></div>';
   }
-  if(S.auth==='ok'&&S.me)right+='<span class="role-chip">'+esc(PAPEIS[S.me.papel]||'')+'</span>';
+  if(S.auth==='ok'&&S.me)right+='<span class="role-chip">'+esc(S.me.papel==='aluno'?'Perfil Aluno':(PAPEIS[S.me.papel]||''))+'</span>';
   if(S.auth==='ok')right='<div class="acts">'+right+'<button class="btn ghost sm" data-act="sair">Sair</button></div>';
   return '<header class="top"><div class="brand"><span class="logo">MF</span>MF Treinos</div>'+right+'</header>';
 }
@@ -1108,6 +1158,11 @@ function mudarCarga(tid,exId,v){
 /* histórico de sessões concluídas */
 var PSE=[['leve','Leve','Deu para conversar'],['moderado','Moderado','Cansou, mas tranquilo'],['pesado','Pesado','Exigiu bastante'],['limite','No limite','Esforço máximo']];
 function histDe(aid){return Object.keys(S.hist[aid]||{}).map(function(k){var o=Object.assign({},S.hist[aid][k]);o.id=k;return o;}).sort(function(a,b){return (a.fim||0)-(b.fim||0);});}
+function comPendentes(col,aid,mapa){
+  var f=filaLer(),r=Object.assign({},mapa);
+  Object.keys(f).forEach(function(k){var ps=k.split('/');if(ps[0]===col&&ps[1]===aid){if(f[k].d)r[ps[2]]=f[k].d;else delete r[ps[2]];}});
+  return r;
+}
 function histPendentes(aid){var f=filaLer(),r={};Object.keys(f).forEach(function(k){var ps=k.split('/');if(ps[0]==='historico'&&ps[1]===aid&&f[k].d)r[ps[2]]=f[k].d;});return r;}
 function msISO(ms){var d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function ultimaCarga(aid,e){
@@ -1192,6 +1247,7 @@ function histView(a){
   var n=histDe(a.id).length;
   return '<section class="panel"><div class="acts"><button class="btn ghost sm" data-act="fecharHist">← Voltar</button></div>'+
     '<div><div class="eyebrow">Sessões · '+esc(a.nome)+'</div><h2>Histórico de treinos</h2></div>'+
+    (pesosDe(a.id).length?'<h3 class="sec-t">Peso registrado pelo aluno</h3>'+graficoPeso(a.id):'')+
     (n?'<h3 class="sec-t">Evolução de carga</h3>'+(forcaGraficos(a.id)||'<p class="muted">Os gráficos aparecem quando o mesmo exercício tiver carga registrada em 2 sessões.</p>')+
       '<h3 class="sec-t">Sessões concluídas</h3>'+listaSessoes(a.id):'<div class="empty"><p class="muted">'+esc(a.nome.split(' ')[0])+' ainda não concluiu nenhum treino pelo app.</p></div>')+'</section>';
 }
@@ -1242,7 +1298,7 @@ function aluno(){
   var h='<section class="panel aluno-v"';
   if(!ts.length){
     return h+'><div class="ahead"><span class="avatar">'+iniciais(a.nome)+'</span><div><b>Olá, '+esc(a.nome.split(' ')[0])+'</b></div>'+avBtnAluno()+'</div>'+
-      '<div class="empty"><h3>Ainda sem treino</h3><p class="muted">Seu personal ainda não montou um treino para você. Assim que ele salvar, aparece aqui.</p></div></section>';
+      semTreinoView(a)+'</section>';
   }
   var prox=proximoTreino(ts),doDia=ts.find(function(t){return t.dias.indexOf(hoje)>-1;});
   var cur=ts.find(function(t){return t.id===S.selTreino;})||doDia||prox;
@@ -1996,10 +2052,7 @@ function alunoAvalView(a){
   var lista=listaAv(S.avAluno);
   var h='<section class="panel">'+
     '<div><div class="eyebrow">'+esc(a.nome)+'</div><h2>Minhas avaliações</h2></div>'+statusAluno(a);
-  var nSes=histDe(a.id).length;
-  h+='<h3 class="sec-t">Evolução de força</h3>'+(nSes?(forcaGraficos(a.id)||'<p class="muted">Os gráficos aparecem quando você registrar carga no mesmo exercício em 2 treinos concluídos.</p>')+listaSessoes(a.id,5):
-    '<p class="muted">Conclua um treino com as cargas preenchidas para começar o seu histórico.</p>');
-  h+='<h3 class="sec-t">Avaliações físicas</h3>';
+  h+='<h3 class="sec-t">Avaliações físicas</h3><p class="muted av-dica">Registradas e liberadas pelo seu professor. A evolução do peso que você registra e das cargas fica na aba <button class="linkbtn" data-act="abaAluno" data-v="prog">Progressão</button>.</p>';
   if(!lista.length)return h+'<div class="empty"><p class="muted">Seu professor ainda não liberou nenhuma avaliação.</p></div></section>';
   h+=graficosAv(lista);
   h+='<ul class="av-lista">'+lista.slice().reverse().map(function(av,i,arr){
@@ -2014,20 +2067,85 @@ function alunoAvalView(a){
 function modoApp(){return S.auth==='ok'&&S.me&&S.me.papel==='aluno'&&!S.me.senhaTemporaria&&S.me.anamneseEm&&S.ready&&!!alunoAtual();}
 var ICO={
   treino:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/></svg>',
+  prog:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7M15 7h6v6"/></svg>',
   aval:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L19 8"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.3-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>'
 };
 function navAluno(){
   var at=S.alunoAba||'treino';
-  return '<nav class="tabbar" aria-label="Área do aluno"><div class="tb-in">'+[['treino','Treino'],['aval','Avaliações'],['perfil','Perfil']].map(function(x){
+  return '<nav class="tabbar" aria-label="Área do aluno"><div class="tb-in">'+[['treino','Treino'],['prog','Progressão'],['aval','Avaliações'],['perfil','Perfil']].map(function(x){
     return '<button data-act="abaAluno" data-v="'+x[0]+'"'+(at===x[0]?' aria-current="page"':'')+'>'+ICO[x[0]]+'<span>'+x[1]+'</span></button>';
   }).join('')+'</div></nav>';
 }
 function alunoApp(){
   var a=alunoAtual();
   if(!a)return aluno();
-  var corpo=S.alunoAba==='perfil'?perfilAlunoView(a):aluno();
+  var corpo=S.alunoAba==='perfil'?perfilAlunoView(a):S.alunoAba==='prog'?progView(a):aluno();
   return corpo+navAluno();
+}
+/* tela de quem ainda não tem treino */
+function semTreinoView(a){
+  var prof=a.responsavelNome?esc(a.responsavelNome.split(' ')[0]):'Seu professor';
+  var nAv=Object.keys(S.avAluno||{}).length;
+  return '<div class="st-card"><span class="st-ico" aria-hidden="true">'+ICO.treino+'</span><div><span class="st-lbl">Status</span><b>Aguardando a montagem do seu treino</b>'+
+      '<p class="muted">'+prof+' está preparando o seu treino. Assim que for salvo, ele aparece aqui sozinho, sem precisar atualizar a página.</p></div></div>'+
+    blocoProfessor(a)+
+    '<div class="pf-sec"><h3>Enquanto isso, você já pode</h3><div class="st-acoes">'+
+      '<button class="st-acao" data-act="abaAluno" data-v="prog">'+ICO.prog+'<span><b>Registrar seu peso</b><small>Acompanhe a sua evolução na aba Progressão</small></span></button>'+
+      '<button class="st-acao" data-act="abaAluno" data-v="aval">'+ICO.aval+'<span><b>Ver suas avaliações</b><small>'+(nAv?nAv+(nAv===1?' avaliação liberada':' avaliações liberadas'):'Aparecem quando o professor liberar')+'</small></span></button>'+
+      (instalado()?'':'<button class="st-acao" data-act="abaAluno" data-v="perfil">'+ICO.perfil+'<span><b>Instalar o app no celular</b><small>Abra pelo ícone, em tela cheia</small></span></button>')+
+    '</div></div>';
+}
+/* aba Progressão: peso registrado pelo aluno e carga por exercício */
+function pesosDe(aid){return Object.keys(S.pesos[aid]||{}).map(function(k){var o=Object.assign({},S.pesos[aid][k]);o.id=k;return o;}).sort(function(a,b){return isoMs(a.data)-isoMs(b.data)||(a.em||0)-(b.em||0);});}
+function cargasPorExercicio(aid){
+  var porEx={};
+  histDe(aid).forEach(function(h){(h.exercicios||[]).forEach(function(x){if(x.carga==null||x.carga==='')return;(porEx[x.nome]=porEx[x.nome]||[]).push({t:h.fim,data:msISO(h.fim),y:+x.carga,treino:h.treinoNome});});});
+  return porEx;
+}
+function graficoPeso(aid){
+  var ps=pesosDe(aid);
+  return ps.length?'<div class="gfs gf-um">'+grafico('Peso corporal','kg',1,ps.map(function(x){return {t:isoMs(x.data),data:x.data,y:num(x.peso)};}))+'</div>':'';
+}
+function progView(a){
+  var ps=pesosDe(a.id),porEx=cargasPorExercicio(a.id),nomes=Object.keys(porEx).sort(function(x,y){return porEx[y].length-porEx[x].length||x.localeCompare(y);});
+  if(!S.progEx||!porEx[S.progEx])S.progEx=nomes[0]||null;
+  var h='<section class="panel prog"><div><div class="eyebrow">'+esc(a.nome)+'</div><h2>Progressão</h2></div>';
+  h+='<div class="pf-sec"><h3>Peso corporal</h3>'+
+    '<div class="pp-form"><label class="f">Peso<span class="av-in"><input id="pp-peso" inputmode="decimal" placeholder="Ex.: 72,5" autocomplete="off"><i>kg</i></span></label>'+
+    '<label class="f">Data<input id="pp-data" type="date" value="'+hojeISO()+'" max="'+hojeISO()+'"></label>'+
+    '<button class="btn gold" data-act="registrarPeso">Registrar peso</button></div>'+
+    (ps.length?graficoPeso(a.id)+'<ul class="pp-lista">'+ps.slice().reverse().slice(0,6).map(function(x,i,arr){
+      var ant=arr[i+1],d=ant?num(x.peso)-num(ant.peso):null;
+      return '<li><span>'+isoBR(x.data)+'</span><b>'+fmtN(num(x.peso),1)+' kg</b>'+(d!=null?'<small class="'+(d>0?'sobe':d<0?'desce':'')+'">'+(d>0?'+':'')+fmtN(d,1)+' kg</small>':'<small></small>')+
+        '<button class="pp-del" data-act="delPeso" data-id="'+esc(x.id)+'" aria-label="Apagar registro de '+isoBR(x.data)+'">✕</button></li>';
+    }).join('')+'</ul>':'<p class="muted">Registre o seu peso de tempos em tempos (por exemplo, uma vez por semana, no mesmo horário) para ver a sua evolução aqui.</p>')+'</div>';
+  h+='<div class="pf-sec"><h3>Carga por exercício</h3>';
+  if(!nomes.length)h+='<p class="muted">Conclua treinos com a carga preenchida. A cada treino concluído, a carga usada em cada exercício entra neste gráfico.</p>';
+  else{
+    var pts=porEx[S.progEx],ult=pts[pts.length-1],melhor=Math.max.apply(null,pts.map(function(x){return x.y;}));
+    h+='<label class="f">Exercício<select data-progex="1">'+nomes.map(function(n){return '<option value="'+esc(n)+'"'+(n===S.progEx?' selected':'')+'>'+esc(n)+' ('+porEx[n].length+')</option>';}).join('')+'</select></label>'+
+      '<div class="av-calc"><div><span>Última carga</span><b>'+fmtKg(ult.y)+' kg</b><small>'+isoBR(ult.data)+'</small></div><div><span>Melhor carga</span><b>'+fmtKg(melhor)+' kg</b></div>'+
+      (pts.length>1?'<div><span>Desde o início</span><b>'+(ult.y-pts[0].y>0?'+':'')+fmtKg(ult.y-pts[0].y)+' kg</b><small>desde '+isoBR(pts[0].data)+'</small></div>':'')+'</div>'+
+      '<div class="gfs gf-um">'+grafico(esc(S.progEx),'kg',1,pts)+'</div>'+
+      '<ul class="pp-lista">'+pts.slice().reverse().slice(0,6).map(function(x){return '<li><span>'+isoBR(x.data)+'</span><b>'+fmtKg(x.y)+' kg</b><small>'+esc(x.treino||'')+'</small></li>';}).join('')+'</ul>';
+  }
+  h+='</div><div class="pf-sec"><h3>Últimos treinos concluídos</h3>'+(histDe(a.id).length?listaSessoes(a.id,5):'<p class="muted">Seus treinos concluídos aparecem aqui, com duração, séries e esforço.</p>')+'</div></section>';
+  return h;
+}
+function registrarPeso(){
+  var a=alunoAtual();if(!a)return;
+  var v=num(($('#pp-peso')||{}).value),d=(($('#pp-data')||{}).value)||hojeISO();
+  if(v==null||v<20||v>400){toast('Digite um peso válido, por exemplo 72,5.');var el=$('#pp-peso');if(el)el.focus();return;}
+  var id=uid(),obj={data:d,peso:String(v),em:Date.now()};
+  (S.pesos[a.id]=S.pesos[a.id]||{})[id]=obj;
+  persist('pesos',a.id+'/'+id,obj);
+  var el2=$('#pp-peso');if(el2)el2.value='';var el3=$('#pp-data');if(el3)el3.value=hojeISO();
+  toast('Peso registrado.');render();
+}
+function apagarPeso(id){
+  var a=alunoAtual();if(!a||!S.pesos[a.id])return;
+  delete S.pesos[a.id][id];persist('pesos',a.id+'/'+id,null);render();
 }
 var promptInstalar=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptInstalar=e;render();});
@@ -2039,23 +2157,31 @@ async function instalarApp(){
   try{await promptInstalar.userChoice;}catch(e){}promptInstalar=null;render();
 }
 function perfilAlunoView(a){
-  var prof=a.responsavelNome?esc(a.responsavelNome)+(a.responsavelCref?' · CREF '+esc(a.responsavelCref):''):'A definir';
   var inst;
   if(instalado())inst='<p class="pf-ok">O app já está instalado neste celular.</p>';
   else if(promptInstalar)inst='<p class="muted">Coloque o MF Treinos na tela inicial e abra em tela cheia, como um aplicativo.</p><button class="btn gold" data-act="instalarApp">Instalar na tela inicial</button>';
   else if(ehIOS())inst='<ol class="pf-passos"><li>Abra este site no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></ol>';
   else inst='<ol class="pf-passos"><li>Abra este site no <b>Chrome</b>.</li><li>Toque no menu <b>⋮</b>.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>';
-  var wake=lsGet('mf.wake')!=='0',temWake='wakeLock' in navigator;
+  var wake=lsGet('mf.wake')!=='0',temWake='wakeLock' in navigator,rola=lsGet('mf.autoscroll')!=='0';
+  function chave(act,on,titulo,desc,off){
+    return '<button class="sw-linha" data-act="'+act+'" role="switch" aria-checked="'+on+'"'+(off?' disabled':'')+'><span class="sw-txt"><b>'+titulo+'</b><small>'+desc+'</small></span>'+
+      '<span class="sw-estado">'+(off?'Indisponível':on?'Ativado':'Desativado')+'</span><span class="sw" aria-hidden="true"></span></button>';
+  }
   return '<section class="panel pf">'+
     '<div class="pf-top"><span class="avatar lg">'+iniciais(a.nome)+'</span><div><h2>'+esc(a.nome)+'</h2><p class="muted">'+esc(S.me.email||'')+'</p></div></div>'+
     '<div class="pf-nums"><div><b>'+sessoes(a.id)+'</b><span>treinos concluídos</span></div><div><b>'+treinosDe(a.id).length+'</b><span>fichas de treino</span></div><div><b>'+Object.keys(S.avAluno||{}).length+'</b><span>avaliações</span></div></div>'+
     blocoProfessor(a)+
-    '<div class="pf-bloco"><h3>Botões de carga</h3><p class="muted">Quanto os botões − e + somam ou tiram da carga.</p><div class="pf-passo" role="radiogroup">'+[1,2,2.5,5].map(function(v){var at=(num(lsGet('mf.passo'))||2)===v;return '<button class="dchip" data-act="passoCarga" data-v="'+v+'" role="radio" aria-checked="'+at+'" aria-pressed="'+at+'">'+fmtKg(v)+' kg</button>';}).join('')+'</div></div>'+
-    '<button class="av-lib" data-act="scrollToggle" role="switch" aria-checked="'+(lsGet('mf.autoscroll')!=='0')+'"><span class="sw" aria-hidden="true"></span><span><b>Ir para o próximo exercício</b><small>Ao terminar todas as séries, a tela rola até o próximo exercício.</small></span></button>'+
-    '<div class="pf-bloco"><h3>Instalar o app</h3>'+inst+'</div>'+
-    '<button class="av-lib" data-act="wakeToggle" role="switch" aria-checked="'+wake+'"'+(temWake?'':' disabled')+'><span class="sw" aria-hidden="true"></span><span><b>Manter a tela ligada no treino</b><small>'+(temWake?'A tela só apaga se você apertar o botão do celular.':'Este navegador não permite manter a tela ligada.')+'</small></span></button>'+
-    '<div class="pf-bloco"><h3>Sem internet na academia?</h3><p class="muted">O treino abre mesmo offline. As séries e cargas que você marcar ficam salvas no celular e são enviadas sozinhas quando a conexão voltar. O cronômetro funciona sem internet.</p></div>'+
-    '<button class="btn danger" data-act="sair">Sair da conta</button></section>';
+    '<div class="pf-sec"><h3>Configurações do treino</h3><div class="pf-cfg">'+
+      '<div class="cfg-linha"><span class="sw-txt"><b>Botões de carga</b><small>Quanto o − e o + somam ou tiram da carga.</small></span><div class="pf-passo" role="radiogroup" aria-label="Passo dos botões de carga">'+[1,2,2.5,5].map(function(v){var at=(num(lsGet('mf.passo'))||2)===v;return '<button class="dchip" data-act="passoCarga" data-v="'+v+'" role="radio" aria-checked="'+at+'">'+fmtKg(v)+' kg</button>';}).join('')+'</div></div>'+
+      chave('wakeToggle',wake&&temWake,'Manter a tela ligada no treino',temWake?'A tela só apaga se você apertar o botão do celular.':'Este navegador não permite manter a tela ligada.',!temWake)+
+      chave('scrollToggle',rola,'Ir para o próximo exercício','Ao terminar todas as séries, a tela rola até o próximo exercício.')+
+    '</div></div>'+
+    (instalado()?'':'<div class="pf-sec"><h3>Instalar o app</h3><div class="pf-acao">'+inst+'</div></div>')+
+    '<div class="pf-info"><h3>Sem internet na academia?</h3><p>O treino abre mesmo offline. As séries e cargas que você marcar ficam salvas no celular e são enviadas sozinhas quando a conexão voltar. O cronômetro também funciona sem internet.</p></div>'+
+    '<div class="pf-conta"><h3>Conta</h3>'+(S.sairConfirm?
+      '<p>Sair da conta neste celular?</p><div class="acts"><button class="btn danger" data-act="sair">Sim, sair</button><button class="btn ghost" data-act="sairCancel">Cancelar</button></div>':
+      '<button class="btn ghost pf-sair" data-act="sairAsk">Sair da conta</button>')+'</div>'+
+    '</section>';
 }
 /* tela ligada durante o treino */
 var WL=null,WLpedindo=false;
@@ -2497,7 +2623,7 @@ function render(){
   var vk=S.auth+'|'+(S.ready?1:0)+'|'+(S.me?S.me.papel:'')+S.aba+'|'+(S.editor?1:0)+(S.importar?'i':'')+'|'+S.sel+'|'+S.alunoId;
   if(vk!==render._k){render._k=vk;app.classList.add('enter');clearTimeout(render._t);render._t=setTimeout(function(){app.classList.remove('enter');},500);}
   Array.prototype.forEach.call(app.querySelectorAll('input[id]:not([type=file])'),function(el){
-    if(el.id in saved&&(el.id==='novo-nome'||el.id==='novo-obj'||/^(lg|imp|pf|nu|ns|cg|cref|av|tel|ub)-/.test(el.id))&&el.value!==saved[el.id])el.value=saved[el.id];
+    if(el.id in saved&&(el.id==='novo-nome'||el.id==='novo-obj'||/^(lg|imp|pf|nu|ns|cg|cref|av|tel|ub|pp)-/.test(el.id))&&el.value!==saved[el.id])el.value=saved[el.id];
   });
   pintarDescanso();
   if(S.avEd)avAtualizarCalculos();
@@ -2610,8 +2736,12 @@ document.addEventListener('click',function(ev){
     })();return;
     case 'zerar':zerar(d.t);break;
     case 'sair':sair();return;
-    case 'abaAluno':S.alunoAba=d.v==='treino'?null:d.v;S.avAberta=null;window.scrollTo(0,0);break;
+    case 'abaAluno':S.alunoAba=d.v==='treino'?null:d.v;S.avAberta=null;S.sairConfirm=false;window.scrollTo(0,0);break;
     case 'instalarApp':instalarApp();return;
+    case 'registrarPeso':registrarPeso();return;
+    case 'delPeso':apagarPeso(d.id);return;
+    case 'sairAsk':S.sairConfirm=true;break;
+    case 'sairCancel':S.sairConfirm=false;break;
     case 'wakeToggle':lsSet('mf.wake',lsGet('mf.wake')==='0'?'1':'0');break;
     case 'esqueci':esqueci();return;
     case 'abrirImport':abrirImport();break;
@@ -2650,12 +2780,14 @@ document.addEventListener('input',function(ev){
   var el=ev.target;if(!el.dataset||!el.dataset.ubusca)return;
   S.uBusca=el.value;clearTimeout(S._ubT);S._ubT=setTimeout(render,150);
 });
+document.addEventListener('change',function(ev){var el=ev.target;if(el.dataset&&el.dataset.progex){S.progEx=el.value;render();}});
 document.addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'&&ev.target.id==='pp-peso'){ev.preventDefault();registrarPeso();return;}
   if(ev.key==='Enter'&&(ev.target.id==='novo-nome'||ev.target.id==='novo-obj')){ev.preventDefault();addAluno();}
 });
 
 /* ---------- autenticação (e-mail e senha) ---------- */
-Object.assign(S,{uBusca:'',uFiltro:'todos',dupUser:null,dupOk:false,exGuardar:false,hist:{},verHist:null,modalPSE:null,rolarPara:null,avaliacoes:{},avAluno:{},verAval:null,avEd:null,alunoAba:null,avAberta:null,fotosCache:{},anamneses:{},verFicha:null,resetConfirm:null,resetBusy:{},resetTodos:null,novasSenhas:{},loteSenhas:null,loteFalhas:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
+Object.assign(S,{pesos:{},progEx:null,sairConfirm:false,uBusca:'',uFiltro:'todos',dupUser:null,dupOk:false,exGuardar:false,hist:{},verHist:null,modalPSE:null,rolarPara:null,avaliacoes:{},avAluno:{},verAval:null,avEd:null,alunoAba:null,avAberta:null,fotosCache:{},anamneses:{},verFicha:null,resetConfirm:null,resetBusy:{},resetTodos:null,novasSenhas:{},loteSenhas:null,loteFalhas:null,novo:null,criado:null,senhaErr:'',senhaBusy:false,auth:'loading',authErr:'',authBusy:false,dbErro:false,me:null,perfilStatus:null,usuarios:[],aba:'treinos'});
 var CONFIG_OK=firebaseConfig.apiKey&&firebaseConfig.apiKey.indexOf('COLE_')!==0;
 var app=null,auth=null,rtdb=null,unsubs=[];
 var HERO='<div class="hero-bar" aria-hidden="true"><svg viewBox="0 0 500 200"><rect x="10" y="94" width="480" height="12" rx="6" fill="var(--steel)"/><rect x="140" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect x="348" y="86" width="12" height="28" rx="3" fill="var(--ink)"/><rect class="pl l1" style="--from:-30px" x="118" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl l2" style="--from:-30px" x="94" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl l3" style="--from:-30px" x="72" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl l4" style="--from:-30px" x="54" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/><rect class="pl r1" style="--from:30px" x="362" y="25" width="20" height="150" rx="6" fill="var(--p-red)"/><rect class="pl r2" style="--from:30px" x="386" y="25" width="20" height="150" rx="6" fill="var(--p-blue)"/><rect class="pl r3" style="--from:30px" x="410" y="40" width="18" height="120" rx="6" fill="var(--p-yellow)"/><rect class="pl r4" style="--from:30px" x="432" y="54" width="14" height="92" rx="6" fill="var(--p-green)"/></svg></div>';
@@ -2697,7 +2829,7 @@ function iniciarDados(){
   if(ehAluno){
     var cc=lerCacheAluno();
     if(cc){S.alunos=cc.alunos||[];S.treinos=(cc.treinos||[]).map(function(t){t.dias=(t.dias||[]).map(Number);t.exercicios=t.exercicios||[];return t;});
-      S.progresso=filaAplicar(cc.progresso||{});S.avAluno=cc.avAluno||{};S.hist={};S.hist[S.me.alunoId]=cc.hist||{};S.loaded={alunos:1,treinos:1,progresso:1};S.ready=true;}
+      S.progresso=filaAplicar(cc.progresso||{});S.avAluno=cc.avAluno||{};S.hist={};S.hist[S.me.alunoId]=cc.hist||{};S.pesos={};S.pesos[S.me.alunoId]=cc.pesos||{};S.loaded={alunos:1,treinos:1,progresso:1};S.ready=true;}
   }
   unsubs.push(onValue(ref(rtdb,'.info/connected'),function(s){
     var on=!!s.val();clearTimeout(iniciarDados._t);
@@ -2714,6 +2846,7 @@ function iniciarDados(){
     var m={};lista(s.val()).forEach(function(o){m[o.id]={feitos:o.feitos||[],sessoes:o.sessoes||0,series:o.series||{},cargas:o.cargas||{},ultimo:o.ultimo||0};if(o.inicio)m[o.id].inicio=o.inicio;});
     S.progresso=aplicarCargaPend(filaAplicar(m));markLoaded('progresso');salvarCacheAluno();render();},fail));
   if(S.me&&S.me.papel==='aluno'&&S.me.alunoId){
+    unsubs.push(onValue(ref(rtdb,'pesos/'+S.me.alunoId),function(s){var aid=S.me.alunoId;S.pesos[aid]=comPendentes('pesos',aid,s.val()||{});salvarCacheAluno();render();},function(){}));
     unsubs.push(onValue(ref(rtdb,'historico/'+S.me.alunoId),function(s){var aid=S.me.alunoId;S.hist[aid]=Object.assign({},s.val()||{},histPendentes(aid));salvarCacheAluno();render();},function(){}));
     unsubs.push(onValue(ref(rtdb,'avaliacoesAluno/'+S.me.alunoId),function(s){S.avAluno=s.val()||{};salvarCacheAluno();render();},function(){S.avAluno={};}));
   }
@@ -2721,11 +2854,12 @@ function iniciarDados(){
     unsubs.push(onValue(ref(rtdb,'anamneses'),function(s){S.anamneses=s.val()||{};render();},function(){S.anamneses={};}));
     unsubs.push(onValue(ref(rtdb,'avaliacoes'),function(s){S.avaliacoes=s.val()||{};render();},function(){S.avaliacoes={};}));
     unsubs.push(onValue(ref(rtdb,'historico'),function(s){S.hist=s.val()||{};render();},function(){S.hist={};}));
+    unsubs.push(onValue(ref(rtdb,'pesos'),function(s){S.pesos=s.val()||{};render();},function(){S.pesos={};}));
   }
 }
 function pararDados(){
   unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];DB=null;
-  S.alunos=[];S.treinos=[];S.progresso={};S.ready=false;S.loaded={};S.dbErro=false;S.editor=null;S.anamneses={};S.verFicha=null;S.anam=null;S.avaliacoes={};S.avAluno={};S.hist={};S.verHist=null;S.modalPSE=null;S.verAval=null;S.avEd=null;S.alunoAba=null;S.avAberta=null;
+  S.alunos=[];S.treinos=[];S.progresso={};S.ready=false;S.loaded={};S.dbErro=false;S.editor=null;S.anamneses={};S.verFicha=null;S.anam=null;S.avaliacoes={};S.avAluno={};S.hist={};S.pesos={};S.verHist=null;S.modalPSE=null;S.verAval=null;S.avEd=null;S.alunoAba=null;S.avAberta=null;
 }
 function markLoaded(k){S.loaded[k]=true;if(S.loaded.alunos&&S.loaded.treinos&&S.loaded.progresso)S.ready=true;}
 
