@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset=utf-8><title>MF Treinos</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf-8><title>MF Treinos</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14213D"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MF Treinos"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
@@ -584,6 +584,39 @@ button.av-card:hover{border-color:var(--ink)}
 .cam-disp{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:var(--gold);box-shadow:inset 0 0 0 4px #000}
 @media (max-width:600px){.av-par{grid-template-columns:1fr 1fr}.av-par-l{grid-column:1/-1}.av-asi{grid-column:1/-1}}
 @media print{.av-lib,.av-fotos .acts{display:none!important}}
+
+/* área do aluno como app */
+.net{font-size:.78rem;font-weight:700;border-radius:999px;padding:.3rem .7rem;white-space:nowrap}
+.net.off{background:#FDE7E5;color:#8C1D16}
+.net.sync{background:#FBEFC9;color:#6B4500}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tb-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tabbar button{border:0;background:transparent;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:.78rem;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current="page"]{color:var(--ink)}
+.tabbar button[aria-current="page"] svg{stroke:var(--gold);stroke-width:2.4}
+body.tem-tabbar .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.tem-tabbar .rest{bottom:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:10px}
+body.tem-tabbar .aluno-v{margin-bottom:84px}
+body.tem-tabbar #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.pf{gap:18px}
+.pf-top{display:flex;align-items:center;gap:14px}
+.pf-top h2{font-size:1.9rem}
+.pf-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pf-nums div{background:var(--bg);border-radius:16px;padding:12px;text-align:center}
+.pf-nums b{display:block;font-weight:800;font-stretch:72%;font-size:2rem;line-height:1}
+.pf-nums span{font-size:.78rem;color:var(--muted);font-weight:600}
+.pf-bloco{background:var(--bg);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.pf-bloco>span{font-size:.8rem;font-weight:700;color:var(--muted)}
+.pf-bloco h3{font-size:1.15rem}
+.pf-passos{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:4px}
+.pf-ok{font-weight:700;color:var(--ok)}
+.pf .btn.danger{align-self:stretch;min-height:50px}
+.av-lib[disabled]{opacity:.55}
+@media (max-width:760px){
+  body.tem-tabbar .top{padding-top:8px;padding-bottom:8px}
+  body.tem-tabbar .rchip{min-height:46px;min-width:50px}
+}
 </style>
 
 
@@ -592,6 +625,9 @@ button.av-card:hover{border-color:var(--ink)}
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
 
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
 <script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -683,10 +719,32 @@ function strip(o){var c={};for(var k in o){if(k!=='id')c[k]=o[k];}return c;}
 function persist(col,id,data){
   if(!DB){saveLocal();return;}
   var k=col+'/'+id;
+  if(col==='progresso')filaAdd(k,data);
   queues[k]=(queues[k]||Promise.resolve()).then(function(){
     return data?DB.ref(k).set(data):DB.ref(k).remove();
-  }).catch(function(){toast('Não foi possível salvar. Seu acesso pode ser somente leitura.');});
+  }).then(function(){if(col==='progresso')filaOk(k,data);})
+  .catch(function(){toast('Não foi possível salvar. Seu acesso pode ser somente leitura.');});
 }
+/* fila de gravações pendentes (fica no celular e é reenviada quando a conexão volta) */
+function filaChave(){return 'mf.fila.'+(S.me?S.me.uid:'');}
+function filaLer(){try{return JSON.parse(lsGet(filaChave())||'{}')||{};}catch(e){return {};}}
+function filaAdd(k,d){var f=filaLer();f[k]={d:d==null?null:JSON.parse(JSON.stringify(d)),t:Date.now()};lsSet(filaChave(),JSON.stringify(f));salvarCacheAluno();}
+function filaOk(k,d){var f=filaLer();if(f[k]&&JSON.stringify(f[k].d)===JSON.stringify(d==null?null:d)){delete f[k];lsSet(filaChave(),JSON.stringify(f));render();}}
+function filaQtd(){return Object.keys(filaLer()).length;}
+function filaEnviar(){
+  if(!DB)return;var f=filaLer();
+  Object.keys(f).forEach(function(k){var d=f[k].d;(d?DB.ref(k).set(d):DB.ref(k).remove()).then(function(){filaOk(k,d);}).catch(function(){});});
+}
+function filaAplicar(m){var f=filaLer();Object.keys(f).forEach(function(k){var id=k.split('/')[1];if(k.indexOf('progresso/')===0){if(f[k].d)m[id]=f[k].d;else delete m[id];}});return m;}
+/* cópia dos dados do aluno no celular para abrir o treino sem internet */
+function cacheChave(){return 'mf.cache.'+(S.me?S.me.uid:'');}
+function salvarCacheAluno(){
+  if(!S.me||S.me.papel!=='aluno'||!S.me.alunoId||!S.ready)return;
+  var aid=S.me.alunoId,ts=S.treinos.filter(function(t){return t.alunoId===aid;}),pr={};
+  ts.forEach(function(t){if(S.progresso[t.id])pr[t.id]=S.progresso[t.id];});
+  lsSet(cacheChave(),JSON.stringify({alunos:S.alunos.filter(function(a){return a.id===aid;}),treinos:ts,progresso:pr,avAluno:S.avAluno||{},em:Date.now()}));
+}
+function lerCacheAluno(){try{return JSON.parse(lsGet(cacheChave())||'null');}catch(e){return null;}}
 
 /* ---------- data actions ---------- */
 function alunoAtual(){return S.alunos.find(function(a){return a.id===S.alunoId;});}
@@ -748,6 +806,11 @@ function zerar(treinoId){var p=prog(treinoId);p.series={};p.feitos=[];salvarProg
 /* ---------- views ---------- */
 function header(){
   var right='';
+  if(modoApp()){
+    var q=filaQtd();
+    right=S.online===false?'<span class="net off">Sem internet · séries salvas no celular</span>':q?'<span class="net sync">Enviando séries…</span>':'';
+    return '<header class="top"><div class="brand"><span class="logo">MF</span>MF Treinos</div>'+right+'</header>';
+  }
   if(S.auth==='ok'&&S.me&&S.me.papel==='admin'&&!S.me.senhaTemporaria&&S.ready){
     var np=S.usuarios.filter(function(u){return u.papel==='pendente';}).length;
     right='<div class="seg" role="group" aria-label="Área">'+
@@ -937,15 +1000,18 @@ function mudarCarga(tid,exId,v){
 
 /* cronômetro de descanso */
 var REST={padrao:(function(){var v=parseInt(lsGet('mf.rest'),10);return v>0?v:60;})(),dur:0,fim:0,nome:'',id:null,acabou:false};
+(function(){try{var r=JSON.parse(lsGet('mf.rest.run')||'null');if(r&&r.fim>Date.now()){REST.fim=r.fim;REST.dur=r.dur;REST.nome=r.nome||'';REST.id=setInterval(function(){tickDescanso();},250);}}catch(e){}})();
 function fmtSeg(x){return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
 function iniciarDescanso(seg,nome){
+  prepararSom();
   clearInterval(REST.id);REST.dur=seg;REST.fim=Date.now()+seg*1000;REST.nome=nome||'';REST.acabou=false;
+  lsSet('mf.rest.run',JSON.stringify({fim:REST.fim,dur:REST.dur,nome:REST.nome}));
   REST.id=setInterval(tickDescanso,250);tickDescanso();
 }
-function pararDescanso(){clearInterval(REST.id);REST.id=null;REST.fim=0;REST.acabou=false;pintarDescanso();}
+function pararDescanso(){clearInterval(REST.id);REST.id=null;REST.fim=0;REST.acabou=false;lsDel('mf.rest.run');pintarDescanso();}
 function tickDescanso(){
   var falta=Math.max(0,Math.ceil((REST.fim-Date.now())/1000));
-  if(REST.id&&falta===0){clearInterval(REST.id);REST.id=null;REST.acabou=true;try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
+  if(REST.id&&falta===0){clearInterval(REST.id);REST.id=null;REST.acabou=true;lsDel('mf.rest.run');try{navigator.vibrate&&navigator.vibrate([300,120,300]);}catch(e){}bip();}
   pintarDescanso();
 }
 function pintarDescanso(){
@@ -1683,13 +1749,15 @@ document.addEventListener('mouseover',function(ev){
 });
 
 /* aluno: avaliações liberadas */
-function avBtnAluno(){
+function avBtnAluno(){return '';
+}
+function avBtnAlunoAntigo(){
   var n=Object.keys(S.avAluno||{}).length;if(!n)return '';
   return '<button class="btn ghost sm av-btn-aluno" data-act="alunoAval">Minhas avaliações</button>';
 }
 function alunoAvalView(a){
   var lista=listaAv(S.avAluno);
-  var h='<section class="panel"><div class="acts"><button class="btn ghost sm" data-act="alunoTreinos">← Treinos</button></div>'+
+  var h='<section class="panel">'+
     '<div><div class="eyebrow">'+esc(a.nome)+'</div><h2>Minhas avaliações</h2></div>';
   if(!lista.length)return h+'<div class="empty"><p class="muted">Seu professor ainda não liberou nenhuma avaliação.</p></div></section>';
   h+=graficosAv(lista);
@@ -1699,6 +1767,72 @@ function alunoAvalView(a){
       (aberta?'<div class="av-det-aluno">'+(fotos===undefined&&av.fotos?'<p class="muted">Carregando fotos…</p>':'')+avDetalhe(av,fotos)+'</div>':'')+'</li>';
   }).join('')+'</ul></section>';
   return h;
+}
+
+/* ---------- área do aluno como aplicativo (PWA) ---------- */
+function modoApp(){return S.auth==='ok'&&S.me&&S.me.papel==='aluno'&&!S.me.senhaTemporaria&&S.me.anamneseEm&&S.ready&&!!alunoAtual();}
+var ICO={
+  treino:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/></svg>',
+  aval:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L19 8"/></svg>',
+  perfil:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.3-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>'
+};
+function navAluno(){
+  var at=S.alunoAba||'treino';
+  return '<nav class="tabbar" aria-label="Área do aluno"><div class="tb-in">'+[['treino','Treino'],['aval','Avaliações'],['perfil','Perfil']].map(function(x){
+    return '<button data-act="abaAluno" data-v="'+x[0]+'"'+(at===x[0]?' aria-current="page"':'')+'>'+ICO[x[0]]+'<span>'+x[1]+'</span></button>';
+  }).join('')+'</div></nav>';
+}
+function alunoApp(){
+  var a=alunoAtual();
+  if(!a)return aluno();
+  var corpo=S.alunoAba==='perfil'?perfilAlunoView(a):aluno();
+  return corpo+navAluno();
+}
+var promptInstalar=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptInstalar=e;render();});
+window.addEventListener('appinstalled',function(){promptInstalar=null;toast('App instalado. Abra pelo ícone MF Treinos.');render();});
+function instalado(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;}
+function ehIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+async function instalarApp(){
+  if(!promptInstalar)return;promptInstalar.prompt();
+  try{await promptInstalar.userChoice;}catch(e){}promptInstalar=null;render();
+}
+function perfilAlunoView(a){
+  var prof=a.responsavelNome?esc(a.responsavelNome)+(a.responsavelCref?' · CREF '+esc(a.responsavelCref):''):'A definir';
+  var inst;
+  if(instalado())inst='<p class="pf-ok">O app já está instalado neste celular.</p>';
+  else if(promptInstalar)inst='<p class="muted">Coloque o MF Treinos na tela inicial e abra em tela cheia, como um aplicativo.</p><button class="btn gold" data-act="instalarApp">Instalar na tela inicial</button>';
+  else if(ehIOS())inst='<ol class="pf-passos"><li>Abra este site no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></ol>';
+  else inst='<ol class="pf-passos"><li>Abra este site no <b>Chrome</b>.</li><li>Toque no menu <b>⋮</b>.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>';
+  var wake=lsGet('mf.wake')!=='0',temWake='wakeLock' in navigator;
+  return '<section class="panel pf">'+
+    '<div class="pf-top"><span class="avatar lg">'+iniciais(a.nome)+'</span><div><h2>'+esc(a.nome)+'</h2><p class="muted">'+esc(S.me.email||'')+'</p></div></div>'+
+    '<div class="pf-nums"><div><b>'+sessoes(a.id)+'</b><span>treinos concluídos</span></div><div><b>'+treinosDe(a.id).length+'</b><span>fichas de treino</span></div><div><b>'+Object.keys(S.avAluno||{}).length+'</b><span>avaliações</span></div></div>'+
+    '<div class="pf-bloco"><span>Professor responsável</span><b>'+prof+'</b></div>'+
+    '<div class="pf-bloco"><h3>Instalar o app</h3>'+inst+'</div>'+
+    '<button class="av-lib" data-act="wakeToggle" role="switch" aria-checked="'+wake+'"'+(temWake?'':' disabled')+'><span class="sw" aria-hidden="true"></span><span><b>Manter a tela ligada no treino</b><small>'+(temWake?'A tela só apaga se você apertar o botão do celular.':'Este navegador não permite manter a tela ligada.')+'</small></span></button>'+
+    '<div class="pf-bloco"><h3>Sem internet na academia?</h3><p class="muted">O treino abre mesmo offline. As séries e cargas que você marcar ficam salvas no celular e são enviadas sozinhas quando a conexão voltar. O cronômetro funciona sem internet.</p></div>'+
+    '<button class="btn danger" data-act="sair">Sair da conta</button></section>';
+}
+/* tela ligada durante o treino */
+var WL=null,WLpedindo=false;
+async function atualizarWake(){
+  var quer=modoApp()&&!S.alunoAba&&document.visibilityState==='visible'&&lsGet('mf.wake')!=='0';
+  if(quer&&!WL&&!WLpedindo&&'wakeLock' in navigator){
+    WLpedindo=true;try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',function(){WL=null;});}catch(e){WL=null;}WLpedindo=false;
+  } else if(!quer&&WL){try{await WL.release();}catch(e){}WL=null;}
+}
+document.addEventListener('visibilitychange',function(){
+  atualizarWake();
+  if(document.visibilityState==='visible'&&REST.id)tickDescanso();
+});
+/* som de aviso no fim do descanso (o iPhone não vibra pelo navegador) */
+var AC=null;
+function prepararSom(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+function bip(){
+  if(!AC)return;
+  try{[0,0.28].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);
+    var t0=AC.currentTime+t;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.2);o.start(t0);o.stop(t0+0.22);});}catch(e){}
 }
 
 /* ---------- perfis ---------- */
@@ -2053,7 +2187,7 @@ function render(){
   else if(S.dbErro)body='<section class="panel"><div class="empty"><h2>Sem acesso aos dados</h2><p class="muted">Você entrou, mas o banco recusou o acesso. Confira as regras do Realtime Database no Firebase.</p><button class="btn" data-act="sair">Sair</button></div></section>';
   else if(!S.ready)body='<div class="loading">Carregando…</div>';
   else if(S.me.papel==='aluno'&&alunoAtual()&&!S.me.anamneseEm)body=anamneseView();
-  else if(S.me.papel==='aluno')body=aluno();
+  else if(S.me.papel==='aluno')body=alunoApp();
   else if(S.me.papel==='admin'&&S.aba==='usuarios')body=usuariosView();
   else body=personal();
   app.innerHTML=header()+body;
@@ -2064,6 +2198,8 @@ function render(){
   });
   pintarDescanso();
   if(S.avEd)avAtualizarCalculos();
+  document.body.classList.toggle('tem-tabbar',!!$('.tabbar'));
+  atualizarWake();
   if(S.focus){var f=$(S.focus);if(f)f.focus();S.focus=null;}
   else if(active){var el=document.getElementById(active);if(el){el.focus();if(selS!=null){try{el.setSelectionRange(selS,selE);}catch(e){}}}}
 }
@@ -2136,11 +2272,14 @@ document.addEventListener('click',function(ev){
     case 'selDia':var t=treinosDe(S.alunoId).find(function(z){return z.dias.indexOf(+d.d)>-1;});if(t)S.selTreino=t.id;break;
     case 'toggleEx':toggleEx(d.t,d.e);break;
     case 'serie':marcarSerie(d.t,+d.i,+d.j);break;
-    case 'descanso':REST.padrao=+d.s;lsSet('mf.rest',d.s);if(REST.id)iniciarDescanso(+d.s,REST.nome);else pintarDescanso();return;
+    case 'descanso':prepararSom();REST.padrao=+d.s;lsSet('mf.rest',d.s);if(REST.id)iniciarDescanso(+d.s,REST.nome);else pintarDescanso();return;
     case 'pararDesc':pararDescanso();return;
     case 'concluir':concluir(d.t);break;
     case 'zerar':zerar(d.t);break;
     case 'sair':sair();return;
+    case 'abaAluno':S.alunoAba=d.v==='treino'?null:d.v;S.avAberta=null;window.scrollTo(0,0);break;
+    case 'instalarApp':instalarApp();return;
+    case 'wakeToggle':lsSet('mf.wake',lsGet('mf.wake')==='0'?'1':'0');break;
     case 'esqueci':esqueci();return;
     case 'abrirImport':abrirImport();break;
     case 'cancelImport':S.importar=null;break;
@@ -2212,17 +2351,28 @@ function iniciarDados(){
   if(unsubs.length)return;
   DB={ref:function(k){return {set:function(d){return set(ref(rtdb,k),d);},remove:function(){return remove(ref(rtdb,k));}};}};
   S.loaded={};S.ready=false;S.dbErro=false;
+  var ehAluno=S.me&&S.me.papel==='aluno'&&S.me.alunoId;
+  if(ehAluno){
+    var cc=lerCacheAluno();
+    if(cc){S.alunos=cc.alunos||[];S.treinos=(cc.treinos||[]).map(function(t){t.dias=(t.dias||[]).map(Number);t.exercicios=t.exercicios||[];return t;});
+      S.progresso=filaAplicar(cc.progresso||{});S.avAluno=cc.avAluno||{};S.loaded={alunos:1,treinos:1,progresso:1};S.ready=true;}
+  }
+  unsubs.push(onValue(ref(rtdb,'.info/connected'),function(s){
+    var on=!!s.val();clearTimeout(iniciarDados._t);
+    if(on){S.online=true;filaEnviar();render();}
+    else iniciarDados._t=setTimeout(function(){S.online=false;render();},2500);
+  }));
   function lista(v){return Object.keys(v||{}).map(function(k){var o=Object.assign({},v[k]);o.id=k;return o;});}
   function fail(){S.dbErro=true;render();}
-  unsubs.push(onValue(ref(rtdb,'alunos'),function(s){S.alunos=lista(s.val());markLoaded('alunos');render();},fail));
+  unsubs.push(onValue(ref(rtdb,'alunos'),function(s){S.alunos=lista(s.val());markLoaded('alunos');salvarCacheAluno();render();},fail));
   unsubs.push(onValue(ref(rtdb,'treinos'),function(s){
     S.treinos=lista(s.val()).map(function(t){t.dias=(t.dias||[]).map(Number);t.exercicios=t.exercicios||[];return t;});
-    markLoaded('treinos');render();},fail));
+    markLoaded('treinos');salvarCacheAluno();render();},fail));
   unsubs.push(onValue(ref(rtdb,'progresso'),function(s){
     var m={};lista(s.val()).forEach(function(o){m[o.id]={feitos:o.feitos||[],sessoes:o.sessoes||0,series:o.series||{},cargas:o.cargas||{},ultimo:o.ultimo||0};});
-    S.progresso=m;markLoaded('progresso');render();},fail));
+    S.progresso=filaAplicar(m);markLoaded('progresso');salvarCacheAluno();render();},fail));
   if(S.me&&S.me.papel==='aluno'&&S.me.alunoId){
-    unsubs.push(onValue(ref(rtdb,'avaliacoesAluno/'+S.me.alunoId),function(s){S.avAluno=s.val()||{};render();},function(){S.avAluno={};}));
+    unsubs.push(onValue(ref(rtdb,'avaliacoesAluno/'+S.me.alunoId),function(s){S.avAluno=s.val()||{};salvarCacheAluno();render();},function(){S.avAluno={};}));
   }
   if(S.me&&(S.me.papel==='admin'||S.me.papel==='personal')){
     unsubs.push(onValue(ref(rtdb,'anamneses'),function(s){S.anamneses=s.val()||{};render();},function(){S.anamneses={};}));
@@ -2258,10 +2408,10 @@ async function criarPerfil(user){
   criandoPerfil=false;
 }
 function aplicarPerfil(uidAtual,v){
-  if(v.papel==='excluido'){sair();S.authErr='Este acesso foi removido pelo administrativo.';return;}
+  if(v.papel==='excluido'){lsDel('mf.perfil.'+uidAtual);sair(true);S.authErr='Este acesso foi removido pelo administrativo.';return;}
   var papel=PAPEIS[v.papel]?v.papel:'pendente';
   S.me={uid:uidAtual,email:v.email||'',nome:v.nome||'',papel:papel,alunoId:v.alunoId||null,senhaTemporaria:!!v.senhaTemporaria,cref:v.cref||'',anamneseEm:v.anamneseEm||0};
-  S.perfilStatus='ok';
+  S.perfilStatus='ok';lsSet('mf.perfil.'+uidAtual,JSON.stringify(v));
   if(papel==='pendente'){pararDados();pararUsuarios();}
   else{
     iniciarDados();
@@ -2274,7 +2424,9 @@ function aplicarPerfil(uidAtual,v){
 function avaliarUsuario(user){
   pararPerfil();pararUsuarios();
   if(!user){pararDados();S.auth='login';render();return;}
-  S.auth='ok';S.authErr='';S.perfilStatus='loading';render();
+  S.auth='ok';S.authErr='';S.perfilStatus='loading';
+  try{var pc=JSON.parse(lsGet('mf.perfil.'+user.uid)||'null');if(pc)aplicarPerfil(user.uid,pc);}catch(e){}
+  render();
   perfilUnsub=onValue(ref(rtdb,'usuarios/'+user.uid),function(snap){
     var v=snap.val();
     if(!v){criarPerfil(user);return;}
@@ -2337,7 +2489,9 @@ async function fazerLogin(){
 function esqueci(){
   S.authErr='Peça ao administrativo para gerar uma senha nova para você.';render();
 }
-async function sair(){
+async function sair(forcar){
+  if(forcar!==true&&S.me&&filaQtd()){toast('Ainda há séries salvas só no celular. Conecte-se à internet para enviá-las antes de sair.');filaEnviar();return;}
+  if(S.me){lsDel('mf.cache.'+S.me.uid);lsDel('mf.perfil.'+S.me.uid);}
   pararDescanso();
   S.authErr='';S.authBusy=false;pararPerfil();pararUsuarios();pararDados();S.aba='treinos';S.papel=null;S.alunoId=null;S.auth=CONFIG_OK?'login':'config';
   try{if(auth)await signOut(auth);}catch(e){}
