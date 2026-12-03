@@ -1317,6 +1317,42 @@ function usuariosView(){
   return h;
 }
 
+/* ---------- acesso por chave cifrada ----------
+   Cada conta do Firebase Auth usa uma chave aleatória (chaves/{uid}, lida só pelo dono e pelo administrativo).
+   Em login/{hash do e-mail} fica essa chave cifrada com a senha da pessoa (PBKDF2 + AES-GCM).
+   Para redefinir, o administrativo cifra a mesma chave com uma senha temporária nova. */
+function b64(buf){var s2='',b=new Uint8Array(buf);for(var i=0;i<b.length;i++)s2+=String.fromCharCode(b[i]);return btoa(s2);}
+function unb64(t){var s2=atob(t),b=new Uint8Array(s2.length);for(var i=0;i<s2.length;i++)b[i]=s2.charCodeAt(i);return b;}
+async function hashEmail(email){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(email).trim().toLowerCase()));return Array.prototype.map.call(new Uint8Array(h),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+async function derivar(senha,sal){
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function embrulhar(chave,senha,uidDono){
+  var sal=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  var c=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await derivar(senha,sal),new TextEncoder().encode(chave));
+  return {uid:uidDono,s:b64(sal),iv:b64(iv),c:b64(c),em:Date.now()};
+}
+async function desembrulhar(reg,senha){
+  var p2=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(reg.iv)},await derivar(senha,unb64(reg.s)),unb64(reg.c));
+  return new TextDecoder().decode(p2);
+}
+function gerarChave(){var b=crypto.getRandomValues(new Uint8Array(24));return b64(b).replace(/[^A-Za-z0-9]/g,'x');}
+async function gravarAcesso(uidDono,email,chave,senha){
+  await set(ref(rtdb,'login/'+await hashEmail(email)),await embrulhar(chave,senha,uidDono));
+}
+/* quem ainda entra direto com a senha do Firebase passa para o modelo de chave no primeiro login */
+async function migrarAcesso(email,senha){
+  try{
+    var u=auth.currentUser;if(!u)return;
+    var atual=(await get(ref(rtdb,'chaves/'+u.uid))).val();
+    var chave=atual||gerarChave();
+    if(!atual)await set(ref(rtdb,'chaves/'+u.uid),chave);
+    await gravarAcesso(u.uid,email,chave,senha);
+    await updatePassword(u,chave);
+  }catch(e){}
+}
+
 /* ---------- novo usuário com senha temporária ---------- */
 function gerarSenha(){
   var A='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r='';
@@ -1370,12 +1406,12 @@ async function criarUsuario(){
   if(!nome){n.erro='Digite o nome da pessoa.';S.focus='#nu-nome';render();return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){n.erro='Digite um e-mail válido.';S.focus='#nu-email';render();return;}
   n.busy=true;n.erro='';render();
-  var senha=gerarSenha(),novoUid=null,sec=null;
+  var senha=gerarSenha(),chave=gerarChave(),novoUid=null,sec=null;
   /* conta criada numa instância separada para não desconectar o administrativo */
   try{
     sec=initializeApp(firebaseConfig,'criar-'+Date.now());
     var secAuth=initializeAuth(sec,{persistence:inMemoryPersistence});
-    var cred=await createUserWithEmailAndPassword(secAuth,email,senha);
+    var cred=await createUserWithEmailAndPassword(secAuth,email,chave);
     novoUid=cred.user.uid;
     try{await signOut(secAuth);}catch(e){}
   }catch(e){n.busy=false;n.erro=erroCriar(e);if(sec){try{await deleteApp(sec);}catch(x){}}render();return;}
@@ -1386,6 +1422,8 @@ async function criarUsuario(){
     else alunoId=n.vinculo||null;
   }
   try{
+    await set(ref(rtdb,'chaves/'+novoUid),chave);
+    await gravarAcesso(novoUid,email,chave,senha);
     await set(ref(rtdb,'usuarios/'+novoUid),{email:email,nome:nome,papel:n.papel,alunoId:alunoId,senhaTemporaria:true,criadoEm:Date.now(),criadoPor:S.me.uid});
   }catch(e){
     n.busy=false;n.erro='A conta foi criada, mas o perfil não foi salvo. A pessoa vai aparecer como pendente quando entrar. Senha temporária: '+senha;render();return;
@@ -1411,8 +1449,6 @@ document.addEventListener('change',function(ev){
 });
 
 /* ---------- redefinição de senha pelo administrativo (sem e-mail) ---------- */
-/* a senha nova é gerada pela função /api/reset-senha, publicada na Vercel junto com o site */
-var URL_RESET='/api/reset-senha';
 function fmtDataHora(ms){var d=new Date(ms);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
 function alvosReset(){return S.usuarios.filter(function(u){return u.id!==S.me.uid;});}
 function textoNovaSenha(u,senha){
@@ -1460,15 +1496,16 @@ function resetTodosBloco(){
     '<button class="btn ghost" data-act="resetTodosAsk">Redefinir senha de todos</button></div>';
 }
 async function chamarReset(alvoUid){
-  var token=await auth.currentUser.getIdToken();
-  var r;
-  try{r=await fetch(URL_RESET,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({uid:alvoUid})});}
-  catch(e){throw new Error('Sem conexão. Verifique a internet.');}
-  var j=null;try{j=await r.json();}catch(e){}
-  if(r.ok&&j&&j.senha)return j.senha;
-  if(j&&j.mensagem)throw new Error(j.mensagem);
-  if(r.status===404)throw new Error('A função de redefinição ainda não foi publicada na Vercel (pasta api).');
-  throw new Error('Não foi possível gerar a senha (erro '+r.status+').');
+  var u=S.usuarios.find(function(x){return x.id===alvoUid;});
+  if(!u||!u.email)throw new Error('Este usuário não tem e-mail cadastrado.');
+  var chave=null;
+  try{chave=(await get(ref(rtdb,'chaves/'+alvoUid))).val();}
+  catch(e){throw new Error('O banco recusou o acesso. Confira se as regras do Firebase foram atualizadas.');}
+  if(!chave)throw new Error(nomeUsuario(u)+' ainda não entrou no app desde a atualização. Peça para entrar uma vez com a senha atual; depois disso a redefinição funciona.');
+  var senha=gerarSenha();
+  await gravarAcesso(alvoUid,u.email,chave,senha);
+  await update(ref(rtdb,'usuarios/'+alvoUid),{senhaTemporaria:true,senhaResetadaEm:Date.now(),senhaResetadaPor:S.me.uid});
+  return senha;
 }
 async function resetUm(uidAlvo){
   var u=S.usuarios.find(function(x){return x.id===uidAlvo;});if(!u)return;
@@ -1526,7 +1563,9 @@ async function trocarSenha(){
   if(a!==b){S.senhaErr='As duas senhas não são iguais.';render();return;}
   S.senhaBusy=true;S.senhaErr='';render();
   try{
-    await updatePassword(auth.currentUser,a);
+    var chave=(await get(ref(rtdb,'chaves/'+S.me.uid))).val();
+    if(chave)await gravarAcesso(S.me.uid,S.me.email||auth.currentUser.email,chave,a);
+    else await updatePassword(auth.currentUser,a);
     await set(ref(rtdb,'usuarios/'+S.me.uid+'/senhaTemporaria'),false);
     S.senhaBusy=false;toast('Senha criada. Bem-vindo ao MF Treinos!');
   }catch(e){
@@ -1794,7 +1833,19 @@ async function fazerLogin(){
   var email=($('#lg-email').value||'').trim(),senha=$('#lg-senha').value||'';
   if(!email||!senha){S.authErr='Preencha e-mail e senha.';render();return;}
   S.authBusy=true;S.authErr='';render();
-  try{await signInWithEmailAndPassword(auth,email,senha);}
+  try{
+    var reg=null;
+    try{reg=(await get(ref(rtdb,'login/'+await hashEmail(email)))).val();}catch(e){}
+    var chave=null;
+    if(reg){try{chave=await desembrulhar(reg,senha);}catch(e){chave=null;}}
+    var entrou=false;
+    if(chave){try{await signInWithEmailAndPassword(auth,email,chave);entrou=true;}catch(e){}}
+    if(!entrou){
+      if(reg&&!chave)throw {code:'auth/invalid-credential'};
+      await signInWithEmailAndPassword(auth,email,senha);
+      await migrarAcesso(email,senha);
+    }
+  }
   catch(e){S.authErr=msgErro(e);}
   S.authBusy=false;render();
 }
