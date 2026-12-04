@@ -943,6 +943,19 @@ body.tem-tabbar .pf{padding-top:20px}
 .ex-del-aviso p{margin:0;color:var(--muted)}
 .bib-card.confirmando{border-color:rgba(210,69,59,.5)}
 @media (max-width:760px){.bib-card .ex-del-aviso .acts{flex-wrap:wrap}.bib-card .ex-del-aviso .acts .btn{flex:1 1 auto}}
+
+/* modal substituir e excluir */
+.sb-modal{max-width:560px}
+.sb-usos{margin:0;padding:10px 12px 10px 28px;background:var(--bg);border-radius:12px;font-size:.9rem;max-height:160px;overflow:auto}
+.sb-usos li{margin:2px 0}
+.sb-expl{margin:0;font-size:.9rem}
+.sb-modal select{width:100%}
+.sb-prev{display:flex;align-items:center;gap:12px}
+.sb-prev .ex-thumb{width:110px;flex:none;pointer-events:none}
+.sb-prev .ex-thumb.sem-img svg{width:22px;height:22px}
+.sb-prev .ex-thumb.sem-img span,.sb-prev .ex-nimg{display:none}
+.sb-prev b{display:block}
+.sb-prev small{color:var(--muted)}
 </style>
 
 
@@ -1465,15 +1478,94 @@ function bibliotecaView(){
       (sug?'<option value="'+esc(sug)+'">Sugestão: '+esc(sug)+'</option>':'')+GRUPOS.filter(function(gg){return gg!==sug;}).map(function(gg){return '<option>'+esc(gg)+'</option>';}).join('')+'</select></label>';
     var acts;
     if(S.confirm==='xl:'+x.id){
-      acts=us?'<div class="ex-del-aviso" role="alert"><b>Este exercício está em '+us+(us===1?' treino':' treinos')+':</b><ul>'+usos.slice(0,6).map(function(u){return '<li>'+esc(u.a?u.a.nome:'Aluno removido')+' · '+esc(u.t.nome)+'</li>';}).join('')+(us>6?'<li>e mais '+(us-6)+'</li>':'')+'</ul>'+
-        '<p>Os treinos continuam com o exercício, mas os alunos deixam de ver as imagens e o “Como executar”.</p>'+
-        '<div class="acts"><button class="btn danger sm" data-act="exExcluirSim" data-id="'+esc(x.id)+'">Excluir mesmo assim</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button></div></div>':
-        '<div class="acts"><span class="muted">Excluir da biblioteca?</span><button class="btn danger sm" data-act="exExcluirSim" data-id="'+esc(x.id)+'">Sim, excluir</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button></div>';
+      acts='<div class="acts"><span class="muted">Excluir da biblioteca?</span><button class="btn danger sm" data-act="exExcluirSim" data-id="'+esc(x.id)+'">Sim, excluir</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button></div>';
     }else acts='<div class="acts"><button class="btn ghost sm" data-act="exEditar" data-id="'+esc(x.id)+'">Editar</button><button class="btn ghost sm t-del" data-act="exExcluirAsk" data-id="'+esc(x.id)+'">Excluir</button></div>';
     return '<article class="bib-card'+(S.confirm==='xl:'+x.id?' confirmando':'')+'">'+exThumb(x)+'<div class="bib-info"><h3>'+esc(x.nome)+'</h3>'+grupoHtml+
       '<p class="muted bib-uso">'+(us?'Usado em '+us+(us===1?' treino':' treinos'):'Ainda não usado em treinos')+'</p></div>'+acts+'</article>';
   }).join('')+'</div>';
-  return h+'</section>';
+  return h+'</section>'+(S.subst?modalSubst():'');
+}
+/* excluir com substituição: troca o exercício nos treinos e apaga da biblioteca numa única gravação */
+function exTokens(n){return normEx(n).split(' ').filter(function(w){return w.length>1&&['de','do','da','com','no','na','em','e','a','o'].indexOf(w)<0;});}
+function exSemelhanca(a,b){
+  var s=0;if(a.grupo&&b.grupo&&a.grupo===b.grupo)s+=50;
+  var na=normEx(a.nome),nb=normEx(b.nome);
+  if(na&&nb&&(nb.indexOf(na)===0||na.indexOf(nb)===0))s+=30;else if(na&&nb&&(nb.indexOf(na)>-1||na.indexOf(nb)>-1))s+=20;
+  var ta=exTokens(a.nome),tb=exTokens(b.nome),com=ta.filter(function(w){return tb.indexOf(w)>-1;}).length,uni=ta.length+tb.length-com;
+  if(uni)s+=40*com/uni;
+  if(ta[0]&&ta[0]===tb[0])s+=10;
+  return s;
+}
+function exCandidatos(x){
+  return exLista().filter(function(y){return y.id!==x.id;}).map(function(y){return {x:y,s:exSemelhanca(x,y)};}).sort(function(a,b){return b.s-a.s||String(a.x.nome).localeCompare(String(b.x.nome));});
+}
+function exPedirExclusao(id){
+  var x=exLista().find(function(y){return y.id===id;});if(!x)return;
+  var usos=exTreinosCom(x.nome),cands=exCandidatos(x);
+  if(!usos.length){S.subst=null;S.confirm='xl:'+id;return;}
+  if(!cands.length){S.subst={id:id,semCand:true};return;}
+  var sel=cands[0].x;
+  S.subst={id:id,sel:sel.id,busca:'',copiarImg:!!(x.n&&!sel.n),copiarDica:!!(x.dica&&!sel.dica),vis:false};
+  if(x.n)exCarregar(x);
+}
+function modalSubst(){
+  var m=S.subst,x=(S.exLibRaw||{})[m.id];if(!x){S.subst=null;return '';}
+  x=Object.assign({id:m.id},x);
+  var usos=exTreinosCom(x.nome),anim=!m.vis;m.vis=true;
+  var lista='<ul class="sb-usos">'+usos.slice(0,8).map(function(u){return '<li><b>'+esc(u.a?u.a.nome:'Aluno removido')+'</b> · '+esc(u.t.nome)+'</li>';}).join('')+(usos.length>8?'<li>e mais '+(usos.length-8)+'</li>':'')+'</ul>';
+  if(m.semCand){
+    return '<div class="modal-bg'+(anim?' anim':'')+'"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sb-t"><h2 id="sb-t">Excluir “'+esc(x.nome)+'”</h2>'+
+      '<p>Usado em <b>'+usos.length+(usos.length===1?' treino':' treinos')+'</b>:</p>'+lista+
+      '<p class="muted">Não há outro exercício na biblioteca para colocar no lugar. Cadastre o substituto primeiro, ou exclua mesmo assim: os treinos continuam com o nome, mas sem imagens.</p>'+
+      '<div class="modal-acts"><button class="btn danger" data-act="exExcluirSim" data-id="'+esc(x.id)+'">Excluir mesmo assim</button><button class="btn ghost" data-act="substFechar">Cancelar</button></div></div></div>';
+  }
+  var cands=exCandidatos(x),q=normEx(m.busca||'');
+  var filt=q?cands.filter(function(c){return normEx(c.x.nome).indexOf(q)>-1||normEx(c.x.grupo||'').indexOf(q)>-1;}):cands;
+  if(!filt.some(function(c){return c.x.id===m.sel;})&&filt.length)m.sel=filt[0].x.id;
+  var sub=m.sel?Object.assign({id:m.sel},(S.exLibRaw||{})[m.sel]):null;
+  var top=q?[]:cands.slice(0,3).filter(function(c){return c.s>=20;});
+  var opt=function(c){return '<option value="'+esc(c.x.id)+'"'+(c.x.id===m.sel?' selected':'')+'>'+esc(c.x.nome)+(c.x.grupo?' · '+esc(c.x.grupo):'')+(c.x.n?'':' (sem imagem)')+'</option>';};
+  var sel='<select id="sb-sel" data-substsel="1">'+(top.length?'<optgroup label="Mais parecidos">'+top.map(opt).join('')+'</optgroup><optgroup label="Todos">'+filt.filter(function(c){return top.indexOf(c)<0;}).map(opt).join('')+'</optgroup>':filt.map(opt).join(''))+'</select>';
+  var temCarga=usos.some(function(u){var pr=S.progresso[u.t.id];return pr&&u.t.exercicios.some(function(e){return normEx(e.nome)===normEx(x.nome)&&pr.cargas&&pr.cargas[e.id];});});
+  var opcoes='';
+  if(sub){
+    if(x.n&&!sub.n)opcoes+='<button class="imp-check" data-act="substCopiar" data-k="copiarImg" aria-pressed="'+!!m.copiarImg+'"><span class="box" aria-hidden="true">✓</span>Copiar as '+x.n+(x.n===1?' imagem':' imagens')+' de “'+esc(x.nome)+'” para “'+esc(sub.nome)+'”, que ainda não tem imagem</button>';
+    if(x.dica&&!sub.dica)opcoes+='<button class="imp-check" data-act="substCopiar" data-k="copiarDica" aria-pressed="'+!!m.copiarDica+'"><span class="box" aria-hidden="true">✓</span>Copiar também o texto “Como executar”</button>';
+  }
+  var aviso=sub&&!sub.n&&!(x.n&&m.copiarImg)?'<p class="xe-aviso">“'+esc(sub.nome)+'” não tem imagens. Os alunos ficarão sem a execução até você cadastrar.</p>':'';
+  return '<div class="modal-bg'+(anim?' anim':'')+'"><div class="modal sb-modal" role="dialog" aria-modal="true" aria-labelledby="sb-t"><div><div class="eyebrow">Substituir e excluir</div><h2 id="sb-t">“'+esc(x.nome)+'” está em '+usos.length+(usos.length===1?' treino':' treinos')+'</h2></div>'+
+    lista+'<p class="muted sb-expl">Escolha o exercício que entra no lugar. Os treinos passam a usar o substituto e depois “'+esc(x.nome)+'” é apagado.'+(temCarga?' Séries e cargas já marcadas continuam salvas.':'')+'</p>'+
+    '<label class="f">Buscar substituto<input id="xb-sub" data-substbusca="1" type="search" placeholder="Digite parte do nome ou o grupo" value="'+esc(m.busca||'')+'" autocomplete="off"></label>'+
+    (filt.length?'<label class="f">Substituir por'+sel+'</label>':'<p class="muted">Nenhum exercício encontrado.</p>')+
+    (sub?'<div class="sb-prev">'+exThumb(sub)+'<div><b>'+esc(sub.nome)+'</b><small>'+esc(sub.grupo||'Sem grupo')+'</small></div></div>':'')+
+    opcoes+aviso+(m.erro?'<p class="erro-txt" role="alert">'+esc(m.erro)+'</p>':'')+
+    '<div class="modal-acts"><button class="btn danger" data-act="substOk"'+(sub&&!m.salvando?'':' disabled')+'>'+(m.salvando?'Substituindo…':'Substituir e excluir')+'</button><button class="btn ghost" data-act="substFechar">Cancelar</button></div></div></div>';
+}
+async function substConfirmar(){
+  var m=S.subst;if(!m||m.salvando)return;
+  var x=(S.exLibRaw||{})[m.id],sub=(S.exLibRaw||{})[m.sel];if(!x||!sub)return;
+  if(S.online===false){m.erro='Sem internet agora. Tente de novo quando a conexão voltar, para os treinos e a biblioteca mudarem juntos.';render();return;}
+  m.salvando=true;m.erro='';render();
+  try{
+    var up={},k=normEx(x.nome),n=0,agora=Date.now();
+    S.treinos.forEach(function(t){
+      if(!t.exercicios.some(function(e){return normEx(e.nome)===k;}))return;
+      var c=strip(t);c.exercicios=t.exercicios.map(function(e){return normEx(e.nome)===k?Object.assign({},e,{nome:sub.nome}):e;});
+      up['treinos/'+t.id]=c;n++;
+    });
+    var imgsCopiadas=null;
+    if(m.copiarImg&&x.n&&!sub.n){
+      imgsCopiadas=await exImgsLer(Object.assign({id:m.id},x));
+      if(imgsCopiadas&&imgsCopiadas.length){up['exercicioImgs/'+m.sel]=imgsCopiadas;up['exercicios/'+m.sel+'/n']=imgsCopiadas.length;up['exercicios/'+m.sel+'/vel']=x.vel||800;up['exercicios/'+m.sel+'/atualizadoEm']=agora;}
+    }
+    if(m.copiarDica&&x.dica&&!sub.dica)up['exercicios/'+m.sel+'/dica']=x.dica;
+    up['exercicios/'+m.id]=null;up['exercicioImgs/'+m.id]=null;
+    await update(ref(rtdb),up);
+    if(imgsCopiadas&&imgsCopiadas.length){S.exImgs[m.sel]={v:agora,imgs:imgsCopiadas};}
+    S.subst=null;S.confirm=null;
+    toast('“'+x.nome+'” trocado por “'+sub.nome+'” em '+n+(n===1?' treino':' treinos')+' e excluído.');
+  }catch(e){m.salvando=false;m.erro='Não foi possível concluir. Nada foi alterado. Confira a internet e tente de novo.';}
+  render();
 }
 function exAbrir(id){
   var x=id?exLista().find(function(y){return y.id===id;}):null;
@@ -1531,7 +1623,7 @@ async function exSalvar(){
   var meta={nome:nome,grupo:ed.grupo||'',dica:(ed.dica||'').trim(),n:imgs.length,vel:+ed.vel||800,atualizadoEm:Date.now(),criadoEm:(antigo&&antigo.criadoEm)||Date.now(),criadoPor:(antigo&&antigo.criadoPor)||S.me.uid};
   ed.salvando=true;ed.erro='';render();
   try{
-    if(imgs.length)await set(ref(rtdb,'exercicioImgs/'+id),imgs);else await remove(ref(rtdb,'exercicioImgs/'+id));
+    if(imgs.length)await set(ref(rtdb,'exercicioImgs/'+id),imgs);else if(antigo&&antigo.n)await remove(ref(rtdb,'exercicioImgs/'+id));
     await set(ref(rtdb,'exercicios/'+id),meta);
   }catch(e){ed.salvando=false;ed.erro='Não foi possível salvar. Confira a internet e se as regras do Firebase foram atualizadas.';render();return;}
   S.exImgs=S.exImgs||{};S.exImgs[id]={v:meta.atualizadoEm,imgs:imgs};
@@ -3314,8 +3406,11 @@ document.addEventListener('click',function(ev){
     case 'exCancelar':S.exEd=null;window.scrollTo(0,0);break;
     case 'exSalvar':exSalvar();return;
     case 'exGrupo':S.exGrupo=d.v;break;
-    case 'exExcluirAsk':S.confirm='xl:'+d.id;break;
-    case 'exExcluirSim':exExcluir(d.id);return;
+    case 'exExcluirAsk':S.confirm=null;exPedirExclusao(d.id);break;
+    case 'substFechar':S.subst=null;break;
+    case 'substOk':substConfirmar();return;
+    case 'substCopiar':if(S.subst)S.subst[d.k]=!S.subst[d.k];break;
+    case 'exExcluirSim':S.subst=null;exExcluir(d.id);return;
     case 'exImportarUsados':exImportarUsados();return;
     case 'exAplicarSug':exAplicarSugestoes();return;
     case 'exImgAdd':var xf=$('#ex-file');if(xf){xf.value='';xf.click();}return;
@@ -3488,6 +3583,7 @@ document.addEventListener('change',function(ev){
   var el=ev.target;
   if(el.dataset&&el.dataset.xe==='grupo'&&S.exEd){S.exEd.grupo=el.value;S.exEd.grupoManual=true;return;}
   if(el.dataset&&el.dataset.exgrupo&&el.value){exDefinirGrupo(el.dataset.exgrupo,el.value);return;}
+  if(el.dataset&&el.dataset.substsel&&S.subst){var xo=(S.exLibRaw||{})[S.subst.id],ns=(S.exLibRaw||{})[el.value];S.subst.sel=el.value;if(xo&&ns){S.subst.copiarImg=!!(xo.n&&!ns.n);S.subst.copiarDica=!!(xo.dica&&!ns.dica);}render();return;}
   if(el.id!=='ex-file'||!S.exEd||!el.files||!el.files.length)return;
   var vagas=EX_MAX_IMGS-(S.exEd.imgs||[]).length,fs=Array.prototype.slice.call(el.files,0,Math.max(0,vagas));
   if(el.files.length>vagas)toast('Máximo de '+EX_MAX_IMGS+' imagens por exercício.');
@@ -3499,6 +3595,7 @@ document.addEventListener('change',function(ev){
 document.addEventListener('input',function(ev){
   var el=ev.target;if(!el.dataset)return;
   if(el.dataset.exbusca){S.exBusca=el.value;clearTimeout(S._xbT);S._xbT=setTimeout(render,120);return;}
+  if(el.dataset.substbusca&&S.subst){S.subst.busca=el.value;clearTimeout(S._sbT);S._sbT=setTimeout(render,150);return;}
   if(el.dataset.xe&&S.exEd&&el.dataset.xe!=='grupo'){var ant=S.exEd.nome;S.exEd[el.dataset.xe]=el.value;
     if(el.dataset.xe==='nome'&&!S.exEd.grupoManual){var sg=exSugerirGrupo(el.value),gs=$('#xe-grupo');if(sg&&gs&&!gs.value){gs.value=sg;S.exEd.grupo=sg;}}
     if(el.dataset.xe==='nome'&&S.exEd.id&&(normEx(ant)===normEx(S.exEd.orig))!==(normEx(el.value)===normEx(S.exEd.orig))){clearTimeout(S._xeT);S._xeT=setTimeout(render,300);}}
@@ -3512,7 +3609,7 @@ document.addEventListener('keydown',function(ev){
   if(ev.key==='Enter'&&ev.target.id==='pp-peso'){ev.preventDefault();registrarPeso();return;}
   if(ev.key==='Enter'&&(ev.target.id==='novo-nome'||ev.target.id==='novo-obj')){ev.preventDefault();addAluno();}
   if(ev.key==='Enter'&&(ev.target.id==='ma-nome'||ev.target.id==='ma-obj')){ev.preventDefault();salvarAlunoModal();}
-  if(ev.key==='Escape'&&(S.modalAluno||S.menuAluno||S.gaveta||S.verExec)){S.modalAluno=null;S.menuAluno=false;S.gaveta=false;S.verExec=null;render();}
+  if(ev.key==='Escape'&&(S.modalAluno||S.menuAluno||S.gaveta||S.verExec||S.subst)){S.modalAluno=null;S.menuAluno=false;S.gaveta=false;S.verExec=null;S.subst=null;render();}
 });
 
 /* ---------- autenticação (e-mail e senha) ---------- */
