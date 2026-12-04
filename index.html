@@ -927,6 +927,22 @@ body.tem-tabbar .pf{padding-top:20px}
   .sets{gap:6px;max-width:none}
   .set{min-height:46px}
 }
+
+/* biblioteca: grupos, sem imagem e exclusão em uso */
+.chips-sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.chip-g.pend{border-style:dashed;display:inline-flex;align-items:center;gap:5px}
+.chip-g svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.ex-thumb.sem-img{width:100%;flex-direction:column;gap:6px;border:2px dashed var(--line);cursor:pointer;font:inherit;font-size:.85rem;font-weight:700;color:var(--muted);transition:border-color .15s,color .15s}
+.ex-thumb.sem-img svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.ex-thumb.sem-img:hover{border-color:var(--gold);color:var(--ink)}
+.ex-nimg{position:absolute;right:8px;bottom:8px;background:rgba(20,33,61,.82);color:#FFFFFF;font-size:.7rem;font-weight:700;border-radius:999px;padding:.12rem .5rem}
+.bib-grupo{margin:3px 0 0!important;font-size:.84rem;font-weight:700;color:var(--muted)}
+.bib-grupo-sel select{margin-top:4px;width:100%;min-height:34px;border-radius:10px;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.84rem;font-weight:600;padding:0 .5rem}
+.ex-del-aviso{display:flex;flex-direction:column;gap:6px;background:rgba(210,69,59,.08);border:1px solid rgba(210,69,59,.35);border-radius:12px;padding:10px;font-size:.84rem}
+.ex-del-aviso ul{margin:0;padding-left:18px}
+.ex-del-aviso p{margin:0;color:var(--muted)}
+.bib-card.confirmando{border-color:rgba(210,69,59,.5)}
+@media (max-width:760px){.bib-card .ex-del-aviso .acts{flex-wrap:wrap}.bib-card .ex-del-aviso .acts .btn{flex:1 1 auto}}
 </style>
 
 
@@ -1379,33 +1395,83 @@ setInterval(function(){
     var dots=el.parentNode.querySelectorAll('.ex-dots i');for(var j=0;j<dots.length;j++)dots[j].classList.toggle('on',j===f);
   }
 },100);
+var EX_SUGESTAO=[
+  [/pulldown|puxada|remada|barra fixa|serrote|pull ?over|graviton|levantamento terra(?! romeno)|hiperextens|lombar/,'Costas'],
+  [/supino|crucifixo(?! inverso)|peck|voador|flexao de braco|chest|cross ?over/,'Peito'],
+  [/stiff|flexora|terra romeno|good morning|nordic/,'Posterior de coxa'],
+  [/agachamento|leg press|extensora|hack|afundo|bulgaro|passada|avanco|sissy/,'Quadríceps'],
+  [/pelvica|gluteo|coice|abducao|abdutora|kickback|recuo/,'Glúteos'],
+  [/adutora|aducao/,'Adutores e abdutores'],
+  [/panturrilha|gemeos|soleo/,'Panturrilha'],
+  [/desenvolvimento|elevacao lateral|elevacao frontal|crucifixo inverso|face pull|encolhimento|remada alta|arnold/,'Ombros'],
+  [/triceps|frances|testa|mergulho|paralela/,'Tríceps'],
+  [/rosca|biceps|scott/,'Bíceps'],
+  [/punho|antebraco/,'Antebraço'],
+  [/abdominal|prancha|infra|obliquo|crunch|canivete|core/,'Abdômen e core'],
+  [/esteira|bicicleta|bike|eliptico|escada|corrida|caminhada|remo ergometro|transport|pular corda/,'Cardio'],
+  [/alongamento|mobilidade/,'Mobilidade e alongamento']
+];
+function exSugerirGrupo(nome){var k=normEx(nome);for(var i=0;i<EX_SUGESTAO.length;i++){if(EX_SUGESTAO[i][0].test(k))return EX_SUGESTAO[i][1];}return '';}
+function exTreinosCom(nome){
+  var k=normEx(nome),r=[];
+  S.treinos.forEach(function(t){if(t.exercicios.some(function(e){return normEx(e.nome)===k;})){var a=alunoPorId(t.alunoId);r.push({t:t,a:a});}});
+  return r.sort(function(x,y){return ((x.a&&x.a.nome)||'').localeCompare((y.a&&y.a.nome)||'')||x.t.nome.localeCompare(y.t.nome);});
+}
+var ICO_FOTO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function exThumb(x){
   var imgs=exImgsProntas(x);
   if(x.n&&!imgs){exCarregar(x);return '<div class="ex-thumb carregando"><span>Carregando…</span></div>';}
-  if(!x.n)return '<div class="ex-thumb vazio"><span>Sem imagem</span></div>';
-  return '<div class="ex-thumb">'+exAnim(imgs,x.vel)+'</div>';
+  if(!x.n)return '<button class="ex-thumb vazio sem-img" data-act="exEditar" data-id="'+esc(x.id)+'" aria-label="Adicionar imagens a '+esc(x.nome)+'">'+ICO_FOTO+'<span>Adicionar imagens</span></button>';
+  return '<div class="ex-thumb">'+exAnim(imgs,x.vel)+'<span class="ex-nimg">'+x.n+(x.n===1?' imagem':' imagens')+'</span></div>';
+}
+async function exDefinirGrupo(id,g){
+  var x=(S.exLibRaw||{})[id];if(!x)return;
+  try{await update(ref(rtdb,'exercicios/'+id),{grupo:g});x.grupo=g;render();}catch(e){toast('Não foi possível salvar o grupo.');}
+}
+async function exAplicarSugestoes(){
+  var up={},n=0;
+  exLista().forEach(function(x){if(!x.grupo){var g=exSugerirGrupo(x.nome);if(g){up['exercicios/'+x.id+'/grupo']=g;n++;}}});
+  if(!n)return;
+  try{await update(ref(rtdb),up);toast(n+(n===1?' exercício organizado':' exercícios organizados')+' por grupo. Confira e ajuste se precisar.');}
+  catch(e){toast('Não foi possível salvar os grupos.');}
 }
 function bibliotecaView(){
   if(S.exEd)return exEditorView();
   var todos=exLista(),q=normEx(S.exBusca||''),g=S.exGrupo||'';
   var grupos=GRUPOS.filter(function(gr){return todos.some(function(x){return x.grupo===gr;});});
-  var vis=todos.filter(function(x){return (!q||normEx(x.nome).indexOf(q)>-1)&&(!g||(g==='__sem'?!x.grupo:x.grupo===g));});
+  var semGrupo=todos.filter(function(x){return !x.grupo;}),semImg=todos.filter(function(x){return !x.n;});
+  var sugeriveis=semGrupo.filter(function(x){return exSugerirGrupo(x.nome);}).length;
+  if(g==='__sem'&&!semGrupo.length)g=S.exGrupo='';
+  if(g==='__semimg'&&!semImg.length)g=S.exGrupo='';
+  var vis=todos.filter(function(x){return (!q||normEx(x.nome).indexOf(q)>-1)&&(!g||(g==='__sem'?!x.grupo:g==='__semimg'?!x.n:x.grupo===g));});
   var falta=exSemCadastro();
   var h='<section class="panel bib"><div class="rowb bib-topo"><div><div class="eyebrow">Biblioteca</div><h2>Exercícios</h2><p class="muted">Cadastre os exercícios com imagens da execução. No treino, o aluno toca em <b>Ver execução</b> e as imagens se alternam como um GIF.</p></div>'+
     '<button class="btn gold" data-act="exNovo">+ Novo exercício</button></div>';
   if(falta.length)h+='<div class="bib-falta"><span><b>'+falta.length+(falta.length===1?' exercício usado':' exercícios usados')+' nos treinos</b> ainda '+(falta.length===1?'não está':'não estão')+' na biblioteca.</span><button class="btn ghost sm" data-act="exImportarUsados">Adicionar à biblioteca</button></div>';
+  if(sugeriveis)h+='<div class="bib-falta"><span><b>'+semGrupo.length+(semGrupo.length===1?' exercício está':' exercícios estão')+' sem grupo.</b> Consigo sugerir o grupo de '+sugeriveis+' pelo nome (ex.: Pulldown → Costas). Depois é só conferir.</span><button class="btn ghost sm" data-act="exAplicarSug">Organizar por grupo</button></div>';
   if(todos.length){
     h+='<div class="bib-filtros"><label class="side-busca"><span class="sr">Buscar exercício</span><input id="xb-busca" data-exbusca="1" type="search" placeholder="Buscar exercício…" autocomplete="off" value="'+esc(S.exBusca||'')+'"></label>'+
-      '<div class="chips-g"><button class="chip-g" data-act="exGrupo" data-v="" aria-pressed="'+(!g)+'">Todos <em>'+todos.length+'</em></button>'+grupos.map(function(gr){var n=todos.filter(function(x){return x.grupo===gr;}).length;return '<button class="chip-g" data-act="exGrupo" data-v="'+esc(gr)+'" aria-pressed="'+(g===gr)+'">'+esc(gr)+' <em>'+n+'</em></button>';}).join('')+
-      (todos.some(function(x){return !x.grupo;})?'<button class="chip-g" data-act="exGrupo" data-v="__sem" aria-pressed="'+(g==='__sem')+'">Sem grupo</button>':'')+'</div></div>';
+      '<div class="chips-g" role="group" aria-label="Filtrar por grupo muscular"><button class="chip-g" data-act="exGrupo" data-v="" aria-pressed="'+(!g)+'">Todos <em>'+todos.length+'</em></button>'+grupos.map(function(gr){var n=todos.filter(function(x){return x.grupo===gr;}).length;return '<button class="chip-g" data-act="exGrupo" data-v="'+esc(gr)+'" aria-pressed="'+(g===gr)+'">'+esc(gr)+' <em>'+n+'</em></button>';}).join('')+
+      ((semGrupo.length||semImg.length)?'<span class="chips-sep" aria-hidden="true"></span>':'')+
+      (semGrupo.length?'<button class="chip-g pend" data-act="exGrupo" data-v="__sem" aria-pressed="'+(g==='__sem')+'">Sem grupo <em>'+semGrupo.length+'</em></button>':'')+
+      (semImg.length?'<button class="chip-g pend" data-act="exGrupo" data-v="__semimg" aria-pressed="'+(g==='__semimg')+'">'+ICO_FOTO+'Sem imagem <em>'+semImg.length+'</em></button>':'')+'</div></div>';
   }
   if(!todos.length)h+='<div class="empty"><h3>Nenhum exercício cadastrado</h3><p class="muted">Comece pelo botão <b>+ Novo exercício</b>'+(falta.length?' ou adicione os que já estão nos treinos':'')+'.</p></div>';
   else if(!vis.length)h+='<div class="empty"><p class="muted">Nenhum exercício encontrado.</p></div>';
   else h+='<div class="bib-grid">'+vis.map(function(x){
-    var us=exUsos(x.nome);
-    return '<article class="bib-card">'+exThumb(x)+'<div class="bib-info"><h3>'+esc(x.nome)+'</h3><p class="muted">'+esc(x.grupo||'Sem grupo')+' · '+(x.n||0)+(x.n===1?' imagem':' imagens')+'</p><p class="muted bib-uso">'+(us?'Usado em '+us+(us===1?' treino':' treinos'):'Ainda não usado em treinos')+'</p></div>'+
-      '<div class="acts">'+(S.confirm==='xl:'+x.id?'<span class="muted">Excluir da biblioteca?</span><button class="btn danger sm" data-act="exExcluirSim" data-id="'+esc(x.id)+'">Sim, excluir</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button>':
-        '<button class="btn ghost sm" data-act="exEditar" data-id="'+esc(x.id)+'">Editar</button><button class="btn ghost sm t-del" data-act="exExcluirAsk" data-id="'+esc(x.id)+'">Excluir</button>')+'</div></article>';
+    var usos=exTreinosCom(x.nome),us=usos.length,sug=!x.grupo?exSugerirGrupo(x.nome):'';
+    var grupoHtml=x.grupo?'<p class="bib-grupo">'+esc(x.grupo)+'</p>':
+      '<label class="bib-grupo-sel"><span class="sr">Grupo muscular de '+esc(x.nome)+'</span><select data-exgrupo="'+esc(x.id)+'"><option value="">Definir grupo…</option>'+
+      (sug?'<option value="'+esc(sug)+'">Sugestão: '+esc(sug)+'</option>':'')+GRUPOS.filter(function(gg){return gg!==sug;}).map(function(gg){return '<option>'+esc(gg)+'</option>';}).join('')+'</select></label>';
+    var acts;
+    if(S.confirm==='xl:'+x.id){
+      acts=us?'<div class="ex-del-aviso" role="alert"><b>Este exercício está em '+us+(us===1?' treino':' treinos')+':</b><ul>'+usos.slice(0,6).map(function(u){return '<li>'+esc(u.a?u.a.nome:'Aluno removido')+' · '+esc(u.t.nome)+'</li>';}).join('')+(us>6?'<li>e mais '+(us-6)+'</li>':'')+'</ul>'+
+        '<p>Os treinos continuam com o exercício, mas os alunos deixam de ver as imagens e o “Como executar”.</p>'+
+        '<div class="acts"><button class="btn danger sm" data-act="exExcluirSim" data-id="'+esc(x.id)+'">Excluir mesmo assim</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button></div></div>':
+        '<div class="acts"><span class="muted">Excluir da biblioteca?</span><button class="btn danger sm" data-act="exExcluirSim" data-id="'+esc(x.id)+'">Sim, excluir</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button></div>';
+    }else acts='<div class="acts"><button class="btn ghost sm" data-act="exEditar" data-id="'+esc(x.id)+'">Editar</button><button class="btn ghost sm t-del" data-act="exExcluirAsk" data-id="'+esc(x.id)+'">Excluir</button></div>';
+    return '<article class="bib-card'+(S.confirm==='xl:'+x.id?' confirmando':'')+'">'+exThumb(x)+'<div class="bib-info"><h3>'+esc(x.nome)+'</h3>'+grupoHtml+
+      '<p class="muted bib-uso">'+(us?'Usado em '+us+(us===1?' treino':' treinos'):'Ainda não usado em treinos')+'</p></div>'+acts+'</article>';
   }).join('')+'</div>';
   return h+'</section>';
 }
@@ -3251,6 +3317,7 @@ document.addEventListener('click',function(ev){
     case 'exExcluirAsk':S.confirm='xl:'+d.id;break;
     case 'exExcluirSim':exExcluir(d.id);return;
     case 'exImportarUsados':exImportarUsados();return;
+    case 'exAplicarSug':exAplicarSugestoes();return;
     case 'exImgAdd':var xf=$('#ex-file');if(xf){xf.value='';xf.click();}return;
     case 'exImgDel':if(S.exEd)S.exEd.imgs.splice(+d.i,1);break;
     case 'exImgMover':if(S.exEd){var xa=+d.i,xb=xa+(+d.dir),XL=S.exEd.imgs;if(xb>=0&&xb<XL.length){var xt=XL[xa];XL[xa]=XL[xb];XL[xb]=xt;}}break;
@@ -3419,7 +3486,8 @@ document.addEventListener('pointerup',function(ev){var el=ev.target;if(el&&el._s
 document.addEventListener('change',function(ev){var el=ev.target;if(el.dataset&&el.dataset.dudest&&S.modalAluno){S.modalAluno.dest=el.value;render();}});
 document.addEventListener('change',function(ev){
   var el=ev.target;
-  if(el.dataset&&el.dataset.xe==='grupo'&&S.exEd){S.exEd.grupo=el.value;return;}
+  if(el.dataset&&el.dataset.xe==='grupo'&&S.exEd){S.exEd.grupo=el.value;S.exEd.grupoManual=true;return;}
+  if(el.dataset&&el.dataset.exgrupo&&el.value){exDefinirGrupo(el.dataset.exgrupo,el.value);return;}
   if(el.id!=='ex-file'||!S.exEd||!el.files||!el.files.length)return;
   var vagas=EX_MAX_IMGS-(S.exEd.imgs||[]).length,fs=Array.prototype.slice.call(el.files,0,Math.max(0,vagas));
   if(el.files.length>vagas)toast('Máximo de '+EX_MAX_IMGS+' imagens por exercício.');
@@ -3432,6 +3500,7 @@ document.addEventListener('input',function(ev){
   var el=ev.target;if(!el.dataset)return;
   if(el.dataset.exbusca){S.exBusca=el.value;clearTimeout(S._xbT);S._xbT=setTimeout(render,120);return;}
   if(el.dataset.xe&&S.exEd&&el.dataset.xe!=='grupo'){var ant=S.exEd.nome;S.exEd[el.dataset.xe]=el.value;
+    if(el.dataset.xe==='nome'&&!S.exEd.grupoManual){var sg=exSugerirGrupo(el.value),gs=$('#xe-grupo');if(sg&&gs&&!gs.value){gs.value=sg;S.exEd.grupo=sg;}}
     if(el.dataset.xe==='nome'&&S.exEd.id&&(normEx(ant)===normEx(S.exEd.orig))!==(normEx(el.value)===normEx(S.exEd.orig))){clearTimeout(S._xeT);S._xeT=setTimeout(render,300);}}
 });
 document.addEventListener('input',function(ev){
