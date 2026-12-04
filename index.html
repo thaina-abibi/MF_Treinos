@@ -2304,9 +2304,14 @@ async function desembrulhar(reg,senha){
   return new TextDecoder().decode(p2);
 }
 function gerarChave(){var b=crypto.getRandomValues(new Uint8Array(24));return b64(b).replace(/[^A-Za-z0-9]/g,'x');}
-async function gravarAcesso(uidDono,email,chave,senha){
-  await set(ref(rtdb,'login/'+await hashEmail(email)),await embrulhar(chave,senha,uidDono));
+/* la = e-mail interno da conta no Firebase, usado quando o e-mail real já pertenceu a um acesso excluído */
+async function gravarAcesso(uidDono,email,chave,senha,la){
+  var k=await hashEmail(email);
+  if(la===undefined){try{var at=(await get(ref(rtdb,'login/'+k))).val();if(at&&at.uid===uidDono&&at.la)la=at.la;}catch(e){}}
+  var reg=await embrulhar(chave,senha,uidDono);if(la)reg.la=la;
+  await set(ref(rtdb,'login/'+k),reg);
 }
+function contaInterna(hash){return 'mf.'+hash.slice(0,12)+'.'+Date.now().toString(36)+'@mftreinos.app';}
 /* quem ainda entra direto com a senha do Firebase passa para o modelo de chave no primeiro login */
 async function migrarAcesso(email,senha){
   try{
@@ -2351,7 +2356,8 @@ async function excluirUsuario(uidAlvo,comDados){
     var guardar=!!S.exGuardar;S.exGuardar=false;
     if(u.email){try{await remove(ref(rtdb,'login/'+await hashEmail(u.email)));}catch(e){}}
     if(!guardar){try{await remove(ref(rtdb,'chaves/'+uidAlvo));}catch(e){}}
-    await set(ref(rtdb,'usuarios/'+uidAlvo),{email:u.email||'',nome:u.nome||'',papel:'excluido',excluidoEm:Date.now(),excluidoPor:S.me.uid,chaveGuardada:guardar});
+    var regEx={email:u.email||'',nome:u.nome||'',papel:'excluido',excluidoEm:Date.now(),excluidoPor:S.me.uid,chaveGuardada:guardar};if(u.contaEmail)regEx.contaEmail=u.contaEmail;
+    await set(ref(rtdb,'usuarios/'+uidAlvo),regEx);
     if(comDados&&u.alunoId&&alunoPorId(u.alunoId)){
       var aid=u.alunoId;delAluno(aid);
       try{await remove(ref(rtdb,'anamneses/'+aid));}catch(e){}
@@ -2416,12 +2422,15 @@ async function criarUsuario(){
   var n=S.novo,nome=(($('#nu-nome')||{}).value||'').trim(),email=(($('#nu-email')||{}).value||'').trim().toLowerCase();
   if(!nome){n.erro='Digite o nome da pessoa.';S.focus='#nu-nome';render();return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){n.erro='Digite um e-mail válido.';S.focus='#nu-email';render();return;}
+  if(S.usuarios.some(function(u){return u.papel!=='excluido'&&(u.email||'').toLowerCase()===email;})){n.erro='Já existe um usuário ativo com este e-mail.';S.focus='#nu-email';render();return;}
   if(n.papel==='aluno'&&n.vinculo==='__novo'&&!n.dupOk){
     var par=alunosParecidos(nome);
     if(par.length){n.dup=par.map(function(a){return a.id;});n.erro='';render();return;}
   }
   n.dup=null;n.busy=true;n.erro='';render();
-  var senha=gerarSenha(),chave=gerarChave(),novoUid=null,sec=null;
+  var senha=gerarSenha(),chave=gerarChave(),novoUid=null,sec=null,hashE=await hashEmail(email),contaEmail=null;
+  try{var regAt=(await get(ref(rtdb,'login/'+hashE))).val();var donoAt=regAt&&S.usuarios.find(function(u){return u.id===regAt.uid;});
+    if(regAt&&(!donoAt||donoAt.papel!=='excluido')){n.busy=false;n.erro='Já existe um acesso ativo com este e-mail.';render();return;}}catch(e){}
   /* conta criada numa instância separada para não desconectar o administrativo */
   try{
     sec=initializeApp(firebaseConfig,'criar-'+Date.now());
@@ -2431,11 +2440,22 @@ async function criarUsuario(){
     try{await signOut(secAuth);}catch(e){}
   }catch(e){
     if(sec){try{await deleteApp(sec);}catch(x){}}sec=null;
-    var ex=e&&e.code==='auth/email-already-in-use'&&S.usuarios.find(function(u){return u.papel==='excluido'&&(u.email||'').toLowerCase()===email;});
-    var chEx=null;
-    if(ex){try{chEx=(await get(ref(rtdb,'chaves/'+ex.id))).val();}catch(x){}}
-    if(!ex||!chEx){n.busy=false;n.erro=ex?'Este e-mail já teve acesso e a chave foi apagada na exclusão, então não dá para reativá-lo. Cadastre a pessoa com outro e-mail.':erroCriar(e);render();return;}
-    novoUid=ex.id;chave=chEx;
+    if(!(e&&e.code==='auth/email-already-in-use')){n.busy=false;n.erro=erroCriar(e);render();return;}
+    /* e-mail já usado antes: reativa um acesso excluído com chave guardada ou abre uma conta nova para o mesmo e-mail */
+    var exs=S.usuarios.filter(function(u){return u.papel==='excluido'&&(u.email||'').toLowerCase()===email;}).sort(function(a,b){return (b.excluidoEm||0)-(a.excluidoEm||0);});
+    var ex=null,chEx=null;
+    for(var i=0;i<exs.length&&!chEx;i++){try{chEx=(await get(ref(rtdb,'chaves/'+exs[i].id))).val();}catch(x){}if(chEx)ex=exs[i];}
+    if(ex){novoUid=ex.id;chave=chEx;contaEmail=ex.contaEmail||null;}
+    else{
+      try{
+        contaEmail=contaInterna(hashE);
+        sec=initializeApp(firebaseConfig,'criar-'+Date.now());
+        var secAuth2=initializeAuth(sec,{persistence:inMemoryPersistence});
+        var cred2=await createUserWithEmailAndPassword(secAuth2,contaEmail,chave);
+        novoUid=cred2.user.uid;
+        try{await signOut(secAuth2);}catch(x){}
+      }catch(e2){if(sec){try{await deleteApp(sec);}catch(x){}}n.busy=false;n.erro=erroCriar(e2);render();return;}
+    }
   }
   if(sec){try{await deleteApp(sec);}catch(e){}}
   var alunoId=null;
@@ -2445,8 +2465,9 @@ async function criarUsuario(){
   }
   try{
     await set(ref(rtdb,'chaves/'+novoUid),chave);
-    await gravarAcesso(novoUid,email,chave,senha);
-    await set(ref(rtdb,'usuarios/'+novoUid),{email:email,nome:nome,papel:n.papel,alunoId:alunoId,senhaTemporaria:true,criadoEm:Date.now(),criadoPor:S.me.uid});
+    await gravarAcesso(novoUid,email,chave,senha,contaEmail);
+    var regNovo={email:email,nome:nome,papel:n.papel,alunoId:alunoId,senhaTemporaria:true,criadoEm:Date.now(),criadoPor:S.me.uid};if(contaEmail)regNovo.contaEmail=contaEmail;
+    await set(ref(rtdb,'usuarios/'+novoUid),regNovo);
   }catch(e){
     n.busy=false;n.erro='A conta foi criada, mas o perfil não foi salvo. A pessoa vai aparecer como pendente quando entrar. Senha temporária: '+senha;render();return;
   }
@@ -2956,7 +2977,7 @@ async function fazerLogin(){
     var chave=null;
     if(reg){try{chave=await desembrulhar(reg,senha);}catch(e){chave=null;}}
     var entrou=false;
-    if(chave){try{await signInWithEmailAndPassword(auth,email,chave);entrou=true;}catch(e){}}
+    if(chave){try{await signInWithEmailAndPassword(auth,reg.la||email,chave);entrou=true;}catch(e){}}
     if(!entrou){
       if(reg&&!chave)throw {code:'auth/invalid-credential'};
       await signInWithEmailAndPassword(auth,email,senha);
