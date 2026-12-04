@@ -1,6 +1,6 @@
 // MF Treinos — guarda o app no celular para abrir mesmo sem internet.
 // Ao publicar uma versão nova do index.html, troque o número da VERSAO.
-const VERSAO = 'mf-treinos-v5';
+const VERSAO = 'mf-treinos-v6';
 const ESSENCIAIS = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
