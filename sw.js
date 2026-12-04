@@ -1,6 +1,7 @@
 // MF Treinos — guarda o app no celular para abrir mesmo sem internet.
 // Ao publicar uma versão nova do index.html, troque o número da VERSAO.
-const VERSAO = 'mf-treinos-v6';
+const VERSAO = 'mf-treinos-v7';
+const GUARDAR = ['mf-ex-imgs']; // imagens dos exercícios: ficam no celular entre versões
 const ESSENCIAIS = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
@@ -21,7 +22,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k !== VERSAO && GUARDAR.indexOf(k) < 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
