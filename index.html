@@ -1164,6 +1164,11 @@ li.av-card{border:1.5px solid var(--line)}
 .ct-acts{display:flex;gap:8px;margin-top:4px}
 .ct-nota{font-size:.82rem;margin:0}
 .ph-btn:disabled{opacity:.45;cursor:default}
+
+/* aluno: nome e grupo do treino */
+.ltab .lt-nome{display:block;font-size:.72rem;font-weight:800;font-stretch:100%;letter-spacing:0;line-height:1.2;margin-top:3px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thead h2 .th-nome{font-weight:800;font-size:.85em}
+.th-grupo{margin:4px 0 2px;font-size:.95rem;font-weight:700;color:var(--ink)}
 </style>
 
 
@@ -2083,6 +2088,7 @@ function escolherAluno(){
 /* aluno: abas A–D, séries marcáveis, carga e descanso */
 function letraTreino(t,i){var m=/^treino\s+([a-z])(?![a-zà-ú])/i.exec(t.nome||'');return m?m[1].toUpperCase():String.fromCharCode(65+(i%26));}
 function subTreino(t){var m=/^treino\s+[a-z](?![a-zà-ú])\s*[·:\-–]?\s*(.*)$/i.exec(t.nome||'');return m?m[1]:'';}
+function nomeTreino(t){var sub=subTreino(t);if(sub)return sub;return /^treino\s+[a-z](?![a-zà-ú])\s*$/i.test(t.nome||'')?'':String(t.nome||'').trim();}
 function corTreino(l){return 'ABCD'.indexOf(l)>-1?l:'ABCD'.charAt((l.charCodeAt(0)-65)%4);}
 function repsSeries(e){
   var n=Math.max(1,Math.min(12,parseInt(e.series,10)||1)),r=String(e.reps||'').trim(),parts=r.split(/\s*-\s*/),a=[];
@@ -2426,9 +2432,11 @@ function aluno(){
     '<div class="ltabs" role="tablist" aria-label="Treinos" style="--n:'+Math.min(ts.length,4)+'">'+ts.map(function(t,i){
       var l=letraTreino(t,i),u=prog(t.id).ultimo;
       var sm=t.dias.indexOf(hoje)>-1?'Hoje':t===prox?'Próximo':u?fmtData(u):' ';
-      return '<button class="ltab" role="tab" data-act="selTreino" data-id="'+esc(t.id)+'" data-k="'+corTreino(l)+'" aria-selected="'+(t===cur)+'" aria-label="'+esc(t.nome)+'">'+esc(l)+'<small>'+sm+'</small></button>';
+      var nm=nomeTreino(t);
+      return '<button class="ltab" role="tab" data-act="selTreino" data-id="'+esc(t.id)+'" data-k="'+corTreino(l)+'" aria-selected="'+(t===cur)+'" aria-label="Treino '+esc(l)+(nm?' · '+esc(nm):'')+(sm.trim()?' · '+sm:'')+'">'+esc(l)+(nm?'<span class="lt-nome">'+esc(nm)+'</span>':'')+'<small>'+sm+'</small></button>';
     }).join('')+'</div>'+
-    '<div class="thead"><div><h2>Treino '+esc(L)+'</h2>'+((sub||dias)?'<p class="muted">'+esc([sub,dias].filter(Boolean).join(' · '))+'</p>':'')+'</div>'+
+    '<div class="thead"><div><h2>Treino '+esc(L)+(nomeTreino(cur)?'<span class="th-nome"> · '+esc(nomeTreino(cur))+'</span>':'')+'</h2>'+
+      (cur.grupo?'<p class="th-grupo">'+esc(cur.grupo)+'</p>':'')+(dias?'<p class="muted">'+esc(dias)+'</p>':'')+'</div>'+
       '<div class="tmeta"><b>'+feitas+' de '+total+'</b> séries<br>'+(p.ultimo?'Último: '+fmtData(p.ultimo):'Ainda não feito')+'</div></div>'+
     '<div class="sbar" role="progressbar" aria-label="Séries feitas" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+feitas+'"><i style="width:'+(total?Math.round(feitas/total*100):0)+'%"></i></div>'+
     '<ol class="excards">'+cur.exercicios.map(function(e,i){
