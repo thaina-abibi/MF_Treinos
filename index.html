@@ -1172,6 +1172,24 @@ li.av-card{border:1.5px solid var(--line)}
 
 .ltab.lt-so-nome{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px 10px}
 .ltab .lt-titulo{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1rem;font-weight:800;font-stretch:85%;line-height:1.15;letter-spacing:0;text-align:center;min-height:2.3em;align-content:center}
+
+/* acesso do aluno */
+.ac-btn i{font-style:normal;font-size:.72rem;font-weight:800;border-radius:999px;padding:.08rem .5rem;margin-left:2px}
+.ac-st.sem{background:rgba(210,69,59,.25);color:#FFC9C3}
+.ac-st.temp{background:rgba(242,183,46,.22);color:#F7D57E}
+.ac-st.ok{background:rgba(46,158,98,.28);color:#BFF0D4}
+.ac-st.carr{background:rgba(255,255,255,.12);color:inherit}
+.modal .ac-st.sem{background:rgba(210,69,59,.12);color:#B3261E}
+.modal .ac-st.temp{background:var(--primary-soft);color:#8A5A00}
+.modal .ac-st.ok{background:rgba(46,158,98,.14);color:#1F7A4A}
+.modal .ac-st{border-radius:999px;padding:.1rem .6rem;font-size:.85rem}
+.ac-dados{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ac-dados>div{display:flex;flex-direction:column;gap:2px;background:var(--bg);border-radius:12px;padding:10px 12px;min-width:0}
+.ac-dados span{font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ac-dados b{overflow-wrap:anywhere}
+.ac-senha{font-size:1.25rem;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.ac-msg{margin:0;white-space:pre-wrap;font:inherit;font-size:.88rem;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+@media (max-width:560px){.ac-dados{grid-template-columns:1fr}}
 </style>
 
 
@@ -1331,9 +1349,93 @@ function addAluno(){
   var nome=(n.value||'').trim(),m=S.modalAluno||{};
   if(!nome){m.erro='Digite o nome do aluno.';S.modalAluno=m;S.focus='#novo-nome';render();return;}
   if(!m.dupOk){var par=alunosParecidos(nome);if(par.length){m.dup=par.map(function(x){return x.id;});S.modalAluno=m;render();return;}}
+  var em=((($('#ma-novoemail')||{}).value)||'').trim().toLowerCase();
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.erro='Confira o e-mail do aluno ou deixe em branco.';S.modalAluno=m;S.focus='#ma-novoemail';render();return;}
   var a=Object.assign({id:uid(),nome:nome,objetivo:(o.value||'').trim(),criadoEm:Date.now()},respDe(S.me.uid));
-  S.alunos.push(a);S.sel=a.id;S.modalAluno=null;S.aBusca='';
-  persist('alunos',a.id,strip(a));toast(nome+' cadastrado(a).');render();
+  S.alunos.push(a);S.sel=a.id;S.aBusca='';
+  persist('alunos',a.id,strip(a));toast(nome+' cadastrado(a).');
+  if(em){S.modalAluno={tipo:'acesso',email:em,busy:true,vis:true};render();criarAcessoAluno(a,em);}
+  else{S.modalAluno=null;render();}
+}
+/* ---------- acesso do aluno criado pelo personal (sem e-mail, sem suporte) ---------- */
+function contaDe(a){
+  var c=a&&a.conta;if(!c||!c.uid)return null;
+  S.contas=S.contas||{};var info=S.contas[c.uid];
+  if(info===undefined){S.contas[c.uid]=null;get(ref(rtdb,'usuarios/'+c.uid)).then(function(sn){S.contas[c.uid]=sn.val()||{papel:'excluido'};render();}).catch(function(){S.contas[c.uid]={erro:true};render();});}
+  if(info&&info.papel==='excluido')return null;
+  return {uid:c.uid,email:c.email||(info&&info.email)||'',temp:info?!!info.senhaTemporaria:null,carregando:info===null||info===undefined};
+}
+function acessoStatus(a){var c=contaDe(a);if(!c)return {k:'sem',t:'Sem acesso'};if(c.carregando)return {k:'carr',t:'Verificando…'};return c.temp?{k:'temp',t:'Aguardando 1º acesso'}:{k:'ok',t:'Acesso ativo'};}
+function textoAcessoAluno(i){
+  return 'Olá! Seu acesso ao MF Treinos foi liberado:\nLink: '+linkApp()+'/\nLogin: '+i.email+'\nSenha temporária: '+i.senha+'\nRecomendamos alterar a senha no primeiro acesso.';
+}
+function erroAcesso(e){
+  var c=e&&e.code||'';
+  if(c==='auth/email-already-in-use')return 'Este e-mail já tem cadastro no app. Peça ao administrativo para ligar ou reativar a conta.';
+  if(c==='auth/invalid-email')return 'E-mail inválido.';
+  if(c==='auth/network-request-failed')return 'Sem internet. Tente de novo quando a conexão voltar.';
+  if(c==='PERMISSION_DENIED'||/permission/i.test(String(e&&e.message)))return 'O banco recusou a gravação. Confira se as regras novas do Firebase foram publicadas.';
+  return 'Não foi possível criar o acesso. Tente de novo.';
+}
+async function criarAcessoAluno(a,email){
+  var m=S.modalAluno||{};m.tipo='acesso';m.busy=true;m.erro='';m.email=email;S.modalAluno=m;render();
+  var senha=gerarSenha(),chave=gerarChave(),sec=null,novoUid=null;
+  try{
+    var reg=(await get(ref(rtdb,'login/'+await hashEmail(email)))).val();
+    if(reg){m.busy=false;m.erro='Já existe um acesso com este e-mail. Peça ao administrativo para ligar a conta a este aluno.';render();return;}
+  }catch(e){}
+  try{
+    sec=initializeApp(firebaseConfig,'criar-'+Date.now());
+    var secAuth=initializeAuth(sec,{persistence:inMemoryPersistence});
+    var cred=await createUserWithEmailAndPassword(secAuth,email,chave);novoUid=cred.user.uid;
+    try{await signOut(secAuth);}catch(e){}
+  }catch(e){if(sec){try{await deleteApp(sec);}catch(x){}}m.busy=false;m.erro=erroAcesso(e);render();return;}
+  try{await deleteApp(sec);}catch(e){}
+  try{
+    await set(ref(rtdb,'usuarios/'+novoUid),{email:email,nome:a.nome,papel:'aluno',alunoId:a.id,senhaTemporaria:true,criadoEm:Date.now(),criadoPor:S.me.uid});
+    await set(ref(rtdb,'chaves/'+novoUid),chave);
+    await gravarAcesso(novoUid,email,chave,senha);
+    a.conta={uid:novoUid,email:email,em:Date.now()};persist('alunos',a.id,strip(a));
+    S.contas=S.contas||{};S.contas[novoUid]={papel:'aluno',email:email,senhaTemporaria:true};
+  }catch(e){m.busy=false;m.erro=erroAcesso({code:'PERMISSION_DENIED'})+' A conta chegou a ser criada; o administrativo consegue concluir em Usuários.';render();return;}
+  m.busy=false;m.feito={nome:a.nome,email:email,senha:senha,novo:true};render();
+}
+async function resetarAcessoAluno(a){
+  var c=contaDe(a),m=S.modalAluno;if(!c||!m)return;
+  m.busy=true;m.erro='';m.confReset=false;render();
+  try{
+    var chave=(await get(ref(rtdb,'chaves/'+c.uid))).val();
+    if(!chave){m.busy=false;m.erro='Este aluno ainda não entrou no app desde a atualização. Peça para entrar uma vez com a senha atual, ou fale com o administrativo.';render();return;}
+    var senha=gerarSenha();
+    await gravarAcesso(c.uid,c.email,chave,senha);
+    await update(ref(rtdb,'usuarios/'+c.uid),{senhaTemporaria:true,senhaResetadaEm:Date.now(),senhaResetadaPor:S.me.uid});
+    S.contas[c.uid]=Object.assign({},S.contas[c.uid]||{},{senhaTemporaria:true});
+    m.busy=false;m.feito={nome:a.nome,email:c.email,senha:senha,novo:false};
+  }catch(e){m.busy=false;m.erro=erroAcesso(e);}
+  render();
+}
+function modalAcesso(a){
+  var m=S.modalAluno,c=contaDe(a),corpo;
+  if(m.feito){
+    corpo='<p class="rs-ok"><span aria-hidden="true">✓</span> '+(m.feito.novo?'Acesso criado':'Nova senha gerada')+'</p>'+
+      '<div class="ac-dados"><div><span>Login</span><b>'+esc(m.feito.email)+'</b></div><div><span>Senha temporária</span><b class="ac-senha">'+esc(m.feito.senha)+'</b></div></div>'+
+      '<pre class="ac-msg">'+esc(textoAcessoAluno(m.feito))+'</pre>'+
+      '<p class="xe-aviso">Por segurança, a senha aparece só agora. Se perder, gere uma nova.</p>'+
+      '<div class="modal-acts"><button class="btn gold" data-act="copiarAcessoAluno">Copiar acesso</button><button class="btn ghost" data-act="fecharModalAluno">Fechar</button></div>';
+  }else if(!c){
+    corpo='<p class="muted">'+esc(primeiroNomeDe(a.nome))+' ainda não tem login. Informe o e-mail para gerar o acesso com senha temporária.</p>'+
+      '<label class="f">E-mail do aluno<input id="ma-acemail" type="email" inputmode="email" value="'+esc(m.email||((S.anamneses[a.id]||{}).respostas||{}).email||'')+'" placeholder="Ex.: aluno@gmail.com" autocomplete="off"></label>'+
+      (m.erro?'<p class="erro-txt" role="alert">'+esc(m.erro)+'</p>':'')+
+      '<div class="modal-acts"><button class="btn gold" data-act="criarAcessoAluno"'+(m.busy?' disabled':'')+'>'+(m.busy?'Criando acesso…':'Criar acesso')+'</button><button class="btn ghost" data-act="fecharModalAluno">Cancelar</button></div>';
+  }else{
+    var st=acessoStatus(a);
+    corpo='<div class="ac-dados"><div><span>Login</span><b>'+esc(c.email||'—')+'</b></div><div><span>Situação</span><b class="ac-st '+st.k+'">'+st.t+'</b></div></div>'+
+      '<p class="muted">'+(st.k==='temp'?'O aluno ainda não criou a senha pessoal. Se ele perdeu a senha temporária, gere outra.':'Se o aluno esqueceu a senha, gere uma temporária nova. A senha atual deixa de funcionar na hora.')+'</p>'+
+      (m.erro?'<p class="erro-txt" role="alert">'+esc(m.erro)+'</p>':'')+
+      '<div class="modal-acts">'+(m.confReset?'<button class="btn danger" data-act="resetarAcessoAluno"'+(m.busy?' disabled':'')+'>'+(m.busy?'Gerando…':'Confirmar nova senha')+'</button><button class="btn ghost" data-act="acessoCancelReset">Cancelar</button>':
+        '<button class="btn gold" data-act="acessoAskReset">Gerar nova senha temporária</button><button class="btn ghost" data-act="fecharModalAluno">Fechar</button>')+'</div>';
+  }
+  return '<div class="modal-bg'+(m.vis?'':' anim')+'"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ac-t"><h2 id="ac-t">Acesso ao app · '+esc(primeiroNomeDe(a.nome))+'</h2>'+(m.busy&&!c&&!m.feito&&m.email?'<p class="muted">Criando login e senha…</p>':'')+corpo+'</div></div>';
 }
 /* ---------- área do personal: status, métricas, modais e ações rápidas ---------- */
 var EX_NOMES_PROPRIOS=['Smith','Scott','Arnold','Larsen','Zercher','Jefferson','Pendlay','Bulgarian','Romanian','Hammer','Graviton','Crossover'];
@@ -1380,7 +1482,8 @@ function pStatus(a){
   return {c:'verde',t:'Ficha ativa · treinou '+haQuanto(u).toLowerCase()};
 }
 function stDot(a){var st=pStatus(a);return '<span class="st-dot '+st.c+'" title="'+esc(st.t)+'" aria-label="'+esc(st.t)+'" role="img"></span>';}
-function alunosOrdenados(){return S.alunos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);});}
+function meusAlunos(){return S.me&&S.me.papel==='personal'?S.alunos.filter(function(a){return a.responsavelUid===S.me.uid;}):S.alunos;}
+function alunosOrdenados(){return meusAlunos().slice().sort(function(a,b){return a.nome.localeCompare(b.nome);});}
 function alunoItem(a){
   var n=treinosDe(a.id).length,st=pStatus(a);
   return '<li><button class="aitem" data-act="selAluno" data-id="'+esc(a.id)+'" aria-current="'+(S.sel===a.id)+'"><span class="avatar">'+iniciais(a.nome)+'<span class="st-dot '+st.c+'" aria-hidden="true"></span></span><span class="ainfo"><b>'+esc(a.nome)+(a.exemplo?'<span class="ex-tag">exemplo</span>':'')+'</b><small>'+n+(n===1?' treino':' treinos')+(a.objetivo?' · '+esc(a.objetivo):'')+'</small><small class="st-txt '+st.c+'">'+esc(st.t.replace(/^Ficha ativa · /,''))+'</small></span></button></li>';
@@ -1414,7 +1517,9 @@ function anBadge(a){
 }
 function alunoAcoes(a){
   var nav=avDoAluno(a.id).length,nh=histDe(a.id).length;
+  var stA=acessoStatus(a);
   return '<div class="ph-acoes">'+
+    '<button class="ph-btn ac-btn" data-act="acessoAluno" data-id="'+esc(a.id)+'">Acesso ao app<i class="ac-st '+stA.k+'">'+stA.t+'</i><span aria-hidden="true">›</span></button>'+
     '<button class="ph-btn" data-act="verFicha" data-id="'+esc(a.id)+'">Ficha de anamnese<span aria-hidden="true">›</span></button>'+
     '<button class="ph-btn" data-act="verAval" data-id="'+esc(a.id)+'">Avaliação física'+(nav?' <em>'+nav+'</em>':'')+'<span aria-hidden="true">›</span></button>'+
     '<button class="ph-btn" data-act="contatoAluno" data-id="'+esc(a.id)+'"'+(S.anamneses[a.id]?'':' disabled title="Disponível depois da anamnese"')+'>Contato e emergência<span aria-hidden="true">›</span></button>'+
@@ -1430,7 +1535,7 @@ function alunoMetricas(a,ts){
     '<div class="stat"><b>'+sessoes(a.id)+'</b><span>sessões concluídas</span></div></div>';
 }
 function menuAluno(a){
-  var outros=S.alunos.length>1;
+  var outros=meusAlunos().length>1;
   return '<div class="am-menu"><button class="am-btn" data-act="menuAluno" aria-haspopup="menu" aria-expanded="'+!!S.menuAluno+'" aria-label="Mais ações do aluno"><span aria-hidden="true">⋮</span><b class="am-txt">Mais</b></button>'+
     (S.menuAluno?'<div class="am-lista" role="menu">'+
       '<button role="menuitem" data-act="editarAlunoModal">Editar dados do aluno</button>'+
@@ -1480,6 +1585,8 @@ function modalNovoAluno(){
   return '<div class="modal-bg'+(m.vis?'':' anim')+'"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="na-t"><h2 id="na-t">Novo aluno</h2>'+
     '<label class="f">Nome do aluno<input id="novo-nome" placeholder="Nome completo" autocomplete="off"></label>'+
     '<label class="f">Objetivo<input id="novo-obj" placeholder="Ex.: hipertrofia" autocomplete="off"></label>'+
+    '<label class="f">E-mail do aluno (login do app)<input id="ma-novoemail" type="email" inputmode="email" placeholder="Ex.: aluno@gmail.com" autocomplete="off"></label>'+
+    '<p class="muted ma-dica">Com o e-mail, o login e a senha temporária são gerados na hora. Pode deixar em branco e criar o acesso depois.</p>'+
     (m.erro?'<p class="erro-txt" role="alert">'+esc(m.erro)+'</p>':'')+dup+
     '<div class="modal-acts"><button class="btn gold" data-act="addAluno">Cadastrar aluno</button><button class="btn ghost" data-act="fecharModalAluno">Cancelar</button></div></div></div>';
 }
@@ -1940,14 +2047,13 @@ function barra(f,tot){
 
 /* personal */
 function personal(){
-  if(S.sel&&!alunoPorId(S.sel))S.sel=null;
-  if(!S.sel&&S.alunos.length)S.sel=S.alunos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);})[0].id;
+  var meus=alunosOrdenados();
+  if(S.sel&&!meus.some(function(x){return x.id===S.sel;}))S.sel=null;
+  if(!S.sel&&meus.length)S.sel=meus[0].id;
   var side=sideView();
 
   var main;
-  if(S.sel&&!alunoPorId(S.sel))S.sel=null;
-  if(!S.sel&&S.alunos.length)S.sel=S.alunos[0].id;
-  if(!S.alunos.length){
+  if(!meus.length){
     main='<section class="panel"><div class="empty"><h2>Nenhum aluno ainda</h2><p class="muted">Cadastre o primeiro aluno para começar a montar treinos.</p><div class="acts" style="justify-content:center"><button class="btn gold" data-act="novoAlunoModal">+ Novo aluno</button></div></div></section>';
   } else if(S.verHist&&alunoPorId(S.verHist)){
     main=histView(alunoPorId(S.verHist));
@@ -1979,6 +2085,7 @@ function personal(){
     else if(am&&S.modalAluno.tipo==='editar')modal=modalEditarAluno(am);
     else if(am&&S.modalAluno.tipo==='duplicar')modal=modalDuplicar(am);
     else if(am&&S.modalAluno.tipo==='contato')modal=modalContato(am);
+    else if(am&&S.modalAluno.tipo==='acesso')modal=modalAcesso(am);
     else S.modalAluno=null;
     if(S.modalAluno)S.modalAluno.vis=true;
   }
@@ -3548,7 +3655,7 @@ function nomesParecidos(a,b){
   if(ta.length>1&&tb.length>1&&ta[0]===tb[0]&&ta[ta.length-1]===tb[tb.length-1])return true;
   return (' '+b+' ').indexOf(' '+a+' ')>-1||(' '+a+' ').indexOf(' '+b+' ')>-1;
 }
-function alunosParecidos(nome,exceto){return S.alunos.filter(function(a){return a.id!==exceto&&nomesParecidos(a.nome,nome);});}
+function alunosParecidos(nome,exceto){return meusAlunos().filter(function(a){return a.id!==exceto&&nomesParecidos(a.nome,nome);});}
 function loginDoAluno(alunoId,excetoUid){return S.usuarios.find(function(u){return u.papel==='aluno'&&u.alunoId===alunoId&&u.id!==excetoUid;});}
 function descAluno(a,excetoUid){
   var n=treinosDe(a.id).length,l=loginDoAluno(a.id,excetoUid);
@@ -3960,6 +4067,13 @@ document.addEventListener('click',function(ev){
     case 'anVoltar':if(S.anam&&S.anam.step>0){S.anam.step--;S.anam.erros={};window.scrollTo(0,0);}break;
     case 'anEnviar':anEnviar();return;
     case 'addAluno':addAluno();return;
+    case 'acessoAluno':S.modalAluno={tipo:'acesso'};S.menuAluno=false;S.focus='#ma-acemail';break;
+    case 'criarAcessoAluno':(function(){var ax=alunoPorId(S.sel),em=((($('#ma-acemail')||{}).value)||'').trim().toLowerCase();if(!ax)return;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){S.modalAluno.erro='Digite um e-mail válido.';S.modalAluno.email=em;render();return;}criarAcessoAluno(ax,em);})();return;
+    case 'acessoAskReset':if(S.modalAluno)S.modalAluno.confReset=true;break;
+    case 'acessoCancelReset':if(S.modalAluno)S.modalAluno.confReset=false;break;
+    case 'resetarAcessoAluno':var arx=alunoPorId(S.sel);if(arx)resetarAcessoAluno(arx);return;
+    case 'copiarAcessoAluno':if(S.modalAluno&&S.modalAluno.feito)copiarTexto(textoAcessoAluno(S.modalAluno.feito),'Acesso copiado. Cole no WhatsApp do aluno.');return;
     case 'contatoAluno':S.modalAluno={tipo:'contato'};S.menuAluno=false;break;
     case 'novoAlunoModal':S.modalAluno={tipo:'novo'};S.gaveta=false;S.menuAluno=false;S.focus='#novo-nome';break;
     case 'novoAlunoMesmo':if(S.modalAluno){S.modalAluno.dupOk=true;addAluno();}return;
@@ -4217,8 +4331,18 @@ function pararUsuarios(){if(usuariosUnsub){try{usuariosUnsub();}catch(e){}}usuar
 function iniciarUsuarios(){
   if(usuariosUnsub)return;
   usuariosUnsub=onValue(ref(rtdb,'usuarios'),function(s){
-    var v=s.val()||{};S.usuarios=Object.keys(v).map(function(k){var o=Object.assign({},v[k]);o.id=k;return o;});render();
+    var v=s.val()||{};S.usuarios=Object.keys(v).map(function(k){var o=Object.assign({},v[k]);o.id=k;return o;});
+    clearTimeout(S._contaT);S._contaT=setTimeout(sincronizarContas,1500);render();
   },function(){usuariosUnsub=null;S.usuarios=[];toast('Não foi possível carregar a lista de usuários.');});
+}
+function sincronizarContas(){
+  if(!S.me||S.me.papel!=='admin')return;
+  var up={};
+  S.usuarios.forEach(function(u){
+    if(u.papel!=='aluno'||!u.alunoId)return;var a=alunoPorId(u.alunoId);if(!a)return;
+    if(!a.conta||a.conta.uid!==u.id||a.conta.email!==u.email)up['alunos/'+a.id+'/conta']={uid:u.id,email:u.email||'',em:u.criadoEm||Date.now()};
+  });
+  if(Object.keys(up).length)update(ref(rtdb),up).catch(function(){});
 }
 async function criarPerfil(user){
   if(criandoPerfil)return;criandoPerfil=true;
