@@ -1225,6 +1225,14 @@ li.av-card{border:1.5px solid var(--line)}
 .sw-mini[aria-checked="true"],.sw-mini[aria-pressed="true"]{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 @media (max-width:560px){.vt-prof{flex-direction:column}.vt-prof-acts .btn{flex:1;justify-content:center}}
 .vt a.btn{text-decoration:none}
+
+.ed-pir.pir-on{border:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.pir-grid{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center;max-width:420px}
+.pir-h{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pir-n{font-size:.9rem;min-width:28px}
+.pir-grid input{width:100%;min-height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:0 .6rem;font:inherit;font-weight:700;color:var(--ink)}
+.pir-dica{margin:0;font-size:.8rem}
+.ed-pir-top .linkbtn{white-space:nowrap;flex:none}
 </style>
 
 
@@ -1702,7 +1710,7 @@ function novoEditor(alunoId,t){
 function blankEx(){return {id:uid(),nome:'',series:'3',reps:'12',carga:'',descanso:'60',obs:''};}
 function saveEditor(){
   var ed=S.editor;
-  var ex=ed.exercicios.filter(function(e){return (e.nome||'').trim();}).map(function(e){e.nome=capEx(e.nome);return e;});
+  var ex=ed.exercicios.filter(function(e){return (e.nome||'').trim();}).map(function(e){e.nome=capEx(e.nome);var o=Object.assign({},e);delete o._pir;return o;});
   if(!(ed.nome||'').trim()||!ex.length)return;
   var t={id:ed.id||uid(),alunoId:ed.alunoId,nome:ed.nome.trim(),dias:ed.dias.slice().sort(),exercicios:ex,criadoEm:Date.now()};
   if((ed.grupo||'').trim())t.grupo=ed.grupo.trim();
@@ -2179,16 +2187,34 @@ function fazerImport(){
   render();
 }
 /* séries iguais (3 × 8) ou pirâmide (12-10-8), com carga por série opcional */
+/* séries iguais (3 × 8) ou pirâmide: o personal escolhe repetições e carga de cada série */
+function pirSync(e){
+  var n=Math.max(1,Math.min(12,parseInt(e.series,10)||1)),rp=String(e.reps||'').split(/\s*-\s*/).filter(function(x){return x!=='';}),cg=String(e.carga||'').split(/\s*[-\/;]\s*/).filter(function(x){return x!=='';});
+  var R=[],C=[];
+  for(var k=0;k<n;k++){R.push(rp[k]!=null?rp[k]:(rp.length?rp[rp.length-1]:''));C.push(cg[k]!=null?cg[k]:(cg.length===1?cg[0]:''));}
+  return {n:n,R:R,C:C};
+}
+function pirGravar(e,R,C){
+  e.reps=R.map(function(x){return String(x||'').trim();}).join('-');
+  var temC=C.some(function(x){return String(x||'').trim();});
+  e.carga=temC?C.map(function(x){return String(x||'').trim()||'0';}).join('-'):'';
+}
 function edPiramide(e,i){
-  var n=Math.max(1,parseInt(e.series,10)||1),rp=String(e.reps||'').split(/\s*-\s*/).filter(Boolean),cg=String(e.carga||'').split(/\s*[-\/;]\s*/).filter(Boolean);
-  var piram=rp.length>1&&rp.length===n;
-  var aviso='';
-  if(rp.length>1&&rp.length!==n&&!(rp.length===2&&/^\d+$/.test(rp[0])&&/^\d+$/.test(rp[1])&&+rp[0]<+rp[1]))aviso='Há '+n+(n===1?' série':' séries')+' e '+rp.length+' repetições informadas. Para pirâmide, informe uma repetição por série.';
-  if(cg.length>1&&cg.length!==n)aviso=(aviso?aviso+' ':'')+'A carga tem '+cg.length+' valores para '+n+(n===1?' série':' séries')+'.';
-  var prev=repsSeries(e).map(function(r,j){var c=cargaPresc(e,j);return '<span>'+(j+1)+'ª: <b>'+esc(r)+'</b>'+(c!=null?' · '+fmtKg(c)+' kg':'')+'</span>';}).join('');
-  return '<div class="ed-pir"><div class="ed-pir-top"><span class="muted">'+(piram?'Pirâmide':'Séries iguais')+'</span>'+
-    '<button class="linkbtn" data-act="edModoRep" data-i="'+i+'" data-v="'+(piram?'iguais':'piramide')+'">'+(piram?'Usar séries iguais':'Transformar em pirâmide')+'</button></div>'+
-    '<div class="ed-pir-prev">'+prev+'</div>'+(aviso?'<p class="xe-aviso">'+esc(aviso)+'</p>':'')+'</div>';
+  var rp=String(e.reps||'').split(/\s*-\s*/).filter(Boolean);
+  var pir=e._pir!=null?e._pir:rp.length>1;e._pir=pir;
+  if(!pir){
+    var prev=repsSeries(e).map(function(r,j){var c=cargaPresc(e,j);return '<span>'+(j+1)+'ª: <b>'+esc(r)+'</b>'+(c!=null?' · '+fmtKg(c)+' kg':'')+'</span>';}).join('');
+    return '<div class="ed-pir"><div class="ed-pir-top"><span class="muted">Séries iguais</span><button class="linkbtn" data-act="edModoRep" data-i="'+i+'" data-v="piramide">Transformar em pirâmide</button></div>'+
+      '<div class="ed-pir-prev">'+prev+'</div></div>';
+  }
+  var sy=pirSync(e);pirGravar(e,sy.R,sy.C);
+  return '<div class="ed-pir pir-on"><div class="ed-pir-top"><span>Pirâmide · repetições e carga de cada série</span><button class="linkbtn" data-act="edModoRep" data-i="'+i+'" data-v="iguais">Usar séries iguais</button></div>'+
+    '<div class="pir-grid"><span class="pir-h">Série</span><span class="pir-h">Repetições</span><span class="pir-h">Carga (kg)</span>'+
+    sy.R.map(function(r,j){
+      return '<b class="pir-n">'+(j+1)+'ª</b><input id="ex-'+i+'-pr-'+j+'" data-pir="'+i+'" data-j="'+j+'" data-pk="r" value="'+esc(r)+'" placeholder="Ex.: '+Math.max(1,12-2*j)+'" inputmode="text" aria-label="Repetições da série '+(j+1)+'">'+
+        '<input id="ex-'+i+'-pc-'+j+'" data-pir="'+i+'" data-j="'+j+'" data-pk="c" value="'+esc(sy.C[j])+'" placeholder="opcional" inputmode="decimal" aria-label="Carga da série '+(j+1)+'">';
+    }).join('')+'</div>'+
+    '<p class="muted pir-dica">Mude o número de séries acima para acrescentar ou tirar linhas.</p></div>';
 }
 function editor(){
   var ed=S.editor,a=alunoPorId(ed.alunoId);
@@ -4141,8 +4167,8 @@ document.addEventListener('click',function(ev){
     case 'edModoRep':(function(){
       var e=S.editor&&S.editor.exercicios[+d.i];if(!e)return;var n=Math.max(1,parseInt(e.series,10)||1);
       var rp=String(e.reps||'').split(/\s*-\s*/).filter(Boolean),base=parseInt(rp[0],10)||12;
-      if(d.v==='piramide'){var arr=[];for(var k=0;k<n;k++)arr.push(Math.max(1,base-2*k));e.reps=arr.join('-');}
-      else e.reps=String(parseInt(rp[rp.length-1],10)||base);
+      if(d.v==='piramide'){e._pir=true;if(rp.length<2){var arr=[];for(var k=0;k<n;k++)arr.push(Math.max(1,base-2*k));e.reps=arr.join('-');}}
+      else{e._pir=false;e.reps=String(rp[0]||base);var c0=String(e.carga||'').split(/\s*[-\/;]\s*/).filter(Boolean)[0];e.carga=c0||'';}
     })();break;
     case 'mvEx':var x=+d.i,y=x+(+d.dir),L=S.editor.exercicios;if(y>=0&&y<L.length){var tmp=L[x];L[x]=L[y];L[y]=tmp;}break;
     case 'selTreino':S.selTreino=d.id;if(S.me&&S.me.papel==='aluno')window.scrollTo(0,0);break;
@@ -4221,9 +4247,14 @@ document.addEventListener('click',function(ev){
   render();
 });
 document.addEventListener('input',function(ev){
-  var el=ev.target;if(!S.editor||!el.dataset.f)return;
+  var el=ev.target;if(!S.editor||(!el.dataset.f&&el.dataset.pir==null))return;
   if(el.dataset.f==='nome'){S.editor.nome=el.value;}
   else if(el.dataset.f==='grupo'){S.editor.grupo=el.value;}
+  else if(el.dataset.pir!=null&&S.editor){
+    var pe=S.editor.exercicios[+el.dataset.pir];if(!pe)return;var sy=pirSync(pe);
+    (el.dataset.pk==='r'?sy.R:sy.C)[+el.dataset.j]=el.value;pirGravar(pe,sy.R,sy.C);
+    var row=el.closest('.edrow');if(row){var ir=row.querySelector('[data-k="reps"]'),ic=row.querySelector('[data-k="carga"]');if(ir)ir.value=pe.reps;if(ic)ic.value=pe.carga;}
+  }
   else if(el.dataset.f==='ex'){S.editor.exercicios[+el.dataset.i][el.dataset.k]=el.value;
     if(/^(series|reps|carga)$/.test(el.dataset.k)){var row=el.closest('.edrow'),pir=row&&row.querySelector('.ed-pir');if(pir)pir.outerHTML=edPiramide(S.editor.exercicios[+el.dataset.i],+el.dataset.i);}}
   var btn=$('[data-act="saveEditor"]');
@@ -4322,11 +4353,11 @@ function msgErro(e){
 var VITRINE_PADRAO={ativo:true,
   prof:{nome:'',cref:'',formacao:'Graduado em Educação Física e especialista em treinamento de força e recomposição corporal. Acompanhamento individualizado com foco em constância, técnica segura e evolução real.',link:'',linkTxt:'Ver perfil completo',whats:''},
   planos:[
-    {nome:'Consultoria Online + App',preco:'R$ 90',periodo:'/ mês',extra:'',destaque:true,cta:'Assinar / Falar no WhatsApp',itens:['Treinos personalizados no aplicativo com divisão organizada, execução e controle de séries e descanso.','Ajustes periódicos de treino e suporte para dúvidas online.']},
+    {nome:'Consultoria Online + App',preco:'R$ 90',periodo:'/ mês',extra:'',destaque:true,cta:'Assinar / Falar no WhatsApp',itens:['Treinos personalizados no aplicativo com divisão organizada, execução e controle de séries/descanso.','Ajustes periódicos de treino e suporte para dúvidas online.']},
     {nome:'Consultoria Online + Check-in Quinzenal',preco:'R$ 130',periodo:'/ mês',extra:'',destaque:false,cta:'Quero acompanhamento próximo',itens:['Tudo da consultoria online + revisão mais próxima de carga e estratégia.','Envio de vídeos para análise de execução e correção de movimento.']},
     {nome:'Personal Presencial (Avulso)',preco:'R$ 70',periodo:'/ hora-aula',extra:'',destaque:false,cta:'Agendar aula avulsa',itens:['Aula presencial 1 a 1 com correção de postura e intensidade em tempo real.','Ideal para aula experimental, ajustes pontuais ou dias específicos.']},
-    {nome:'Plano Híbrido (1x presencial/semana + App)',preco:'R$ 340',periodo:'/ mês',extra:'',destaque:false,cta:'Conhecer plano híbrido',itens:['4 aulas presenciais no mês para alinhar técnica e evolução.','Treino diário estruturado no app nos outros dias.']},
-    {nome:'Pacote Presencial Mensal (2x na semana)',preco:'R$ 520',periodo:'/ mês',extra:'R$ 65 por aula',destaque:false,cta:'Garantir vaga presencial',itens:['8 aulas presenciais no mês com agenda fixa.','Acesso completo ao aplicativo.']}
+    {nome:'Plano Híbrido (1x Presencial/semana + App)',preco:'R$ 340',periodo:'/ mês',extra:'',destaque:false,cta:'Conhecer plano híbrido',itens:['4 aulas presenciais no mês para alinhar técnica e evolução + treino diário estruturado no app nos outros dias.']},
+    {nome:'Pacote Presencial Mensal (2x na semana)',preco:'R$ 520',periodo:'/ mês',extra:'R$ 65/aula',destaque:false,cta:'Garantir vaga presencial',itens:['8 aulas presenciais no mês com agenda fixa + acesso completo ao aplicativo.']}
   ]};
 function vitrineAtual(){
   var v=S.vitrine||(function(){try{return JSON.parse(lsGet('mf.vitrine')||'null');}catch(e){return null;}})()||VITRINE_PADRAO;
