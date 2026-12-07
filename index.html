@@ -1190,6 +1190,41 @@ li.av-card{border:1.5px solid var(--line)}
 .ac-senha{font-size:1.25rem;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .ac-msg{margin:0;white-space:pre-wrap;font:inherit;font-size:.88rem;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
 @media (max-width:560px){.ac-dados{grid-template-columns:1fr}}
+
+/* vitrine pública */
+.vt{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+.vt-prof{display:flex;gap:18px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,28px);box-shadow:var(--shadow-sm)}
+.vt-av{flex:none;width:64px;height:64px;border-radius:20px;background:#14213D;color:#F2B72E;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem}
+.vt-prof-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.vt-prof h2{font-size:clamp(1.4rem,4vw,1.9rem)}
+.vt-cref{font-size:.6em;font-weight:700;color:var(--muted);font-stretch:100%;white-space:nowrap}
+.vt-prof p{margin:0;max-width:62ch;line-height:1.5}
+.vt-prof-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.vt-tit h2{font-size:clamp(1.5rem,4vw,2rem)}
+.vt-tit p{margin:4px 0 0}
+.vt-planos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.vt-plano{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:20px 18px;box-shadow:var(--shadow-sm)}
+.vt-plano.destaque{border:2px solid var(--gold);box-shadow:0 18px 40px -22px rgba(242,183,46,.7)}
+.vt-tag{position:absolute;top:-12px;left:18px;background:var(--gold);color:var(--navy);font-size:.75rem;font-weight:800;border-radius:999px;padding:.2rem .7rem}
+.vt-plano h3{font-size:1.1rem;line-height:1.25}
+.vt-preco{margin:0;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.vt-preco b{font-size:1.9rem;font-weight:800;font-stretch:80%;line-height:1}
+.vt-preco span{color:var(--muted);font-weight:700}
+.vt-extra{margin:-4px 0 0;font-size:.85rem;color:var(--muted);font-weight:700}
+.vt-plano ul{margin:4px 0 6px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.92rem;line-height:1.45}
+.vt-cta{margin-top:auto;width:100%;justify-content:center;text-align:center}
+.vt-rodape{text-align:center;color:var(--muted);margin:0 0 12px}
+.vt-rodape a{color:var(--ink);font-weight:800}
+.vt-ed{gap:12px}
+.vt-ed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.vt-ed textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:.7rem .85rem;font:inherit;color:var(--ink);resize:vertical}
+.vt-ed-sub{margin:6px 0 0;font-size:1rem}
+.vt-ed-plano{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg)}
+.vt-ed-bts{display:flex;gap:6px;flex-wrap:wrap}
+.sw-mini{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.25rem .75rem;font:inherit;font-size:.8rem;font-weight:800;min-height:32px;cursor:pointer}
+.sw-mini[aria-checked="true"],.sw-mini[aria-pressed="true"]{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+@media (max-width:560px){.vt-prof{flex-direction:column}.vt-prof-acts .btn{flex:1;justify-content:center}}
+.vt a.btn{text-decoration:none}
 </style>
 
 
@@ -3511,6 +3546,7 @@ function painelView(){
     card(pd.exSemGrupo.length,'Sem grupo muscular','Organize para facilitar a montagem das fichas','pnExercicios','__sem')+
     card(pd.exSemImg.length,'Sem imagem de execução','O aluno não vê como executar','pnExercicios','__semimg')+
     '<div class="pn-card info"><b>'+exLista().length+'</b><span class="pn-tit">Exercícios cadastrados</span><small>Exclusão com substituição protege as fichas</small></div></div></div>';
+  h+=vitrineEditor();
   /* carteira */
   var porProf={};S.alunos.forEach(function(a){var k=pd.semProf.indexOf(a)>-1?'':a.responsavelUid;(porProf[k]=porProf[k]||[]).push(a);});
   h+='<div class="pf-sec" id="pn-carteira"><h3>Carteira por professor</h3><div class="pn-profs">'+profs.map(function(u){
@@ -4144,6 +4180,14 @@ document.addEventListener('click',function(ev){
     case 'pnStatus':S.aba='treinos';S.aStatus=d.v;var pa=alunosOrdenados().find(function(x){return pStatus(x).c===d.v;});if(pa)S.sel=pa.id;S.verHist=null;S.verFicha=null;S.verAval=null;window.scrollTo(0,0);break;
     case 'pnCarteira':S.pnFiltro=d.v||'';render();var cz=document.getElementById('pn-carteira');if(cz)cz.scrollIntoView({behavior:'smooth',block:'start'});return;
     case 'pnFiltro':S.pnFiltro=d.v;break;
+    case 'vtEditar':S.vtEd=JSON.parse(JSON.stringify(vitrineAtual()));iniciarVitrine();break;
+    case 'vtCancelar':S.vtEd=null;break;
+    case 'vtSalvar':vtSalvar();return;
+    case 'vtAtivo':if(S.vtEd)S.vtEd.ativo=S.vtEd.ativo===false;break;
+    case 'vtDestaque':if(S.vtEd){var vd=S.vtEd.planos[+d.i];var era=vd.destaque;S.vtEd.planos.forEach(function(x){x.destaque=false;});vd.destaque=!era;}break;
+    case 'vtMover':if(S.vtEd){var va=+d.i,vb=va+(+d.dir),VP=S.vtEd.planos;if(vb>=0&&vb<VP.length){var vx=VP[va];VP[va]=VP[vb];VP[vb]=vx;}}break;
+    case 'vtRemover':if(S.vtEd)S.vtEd.planos.splice(+d.i,1);break;
+    case 'vtNovo':if(S.vtEd)S.vtEd.planos.push({nome:'',preco:'',periodo:'/ mês',extra:'',cta:'Quero esse plano',destaque:false,itens:[]});break;
     case 'aStatus':S.aStatus=S.aStatus===d.v?'':d.v;break;
     case 'tAbrir':S.tAberto=S.tAberto||{};S.tAberto[d.id]=!S.tAberto[d.id];break;
     case 'fazerAgora':(function(){var p=prog(d.t);p.foco=+d.i;salvarProg(d.t,p);S.rolarPara=+d.i;})();break;
@@ -4211,6 +4255,12 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('change',function(ev){var el=ev.target;if(el.dataset&&el.dataset.progex){S.progEx=el.value;render();}});
 document.addEventListener('change',function(ev){var el=ev.target;if(el.dataset&&el.dataset.pnprof!==undefined&&el.dataset.pnprof){mudarProfessor(el.dataset.pnprof,el.value);}});
+document.addEventListener('input',function(ev){
+  var el=ev.target;if(!el.dataset||!el.dataset.vt||!S.vtEd)return;
+  var ps=el.dataset.vt.split('.'),o=S.vtEd;
+  for(var i=0;i<ps.length-1;i++)o=o[ps[i]];
+  var k=ps[ps.length-1];o[k]=k==='itens'?el.value.split('\n'):el.value;
+});
 document.addEventListener('input',function(ev){var el=ev.target;if(el.dataset&&el.dataset.pnbusca){S.pnBusca=el.value;clearTimeout(S._pnbT);S._pnbT=setTimeout(render,150);}});
 document.addEventListener('change',function(ev){var el=ev.target;if(el.dataset&&el.dataset.dudest&&S.modalAluno){S.modalAluno.dest=el.value;render();}});
 document.addEventListener('change',function(ev){
@@ -4268,6 +4318,89 @@ function msgErro(e){
   };
   return m[c]||('Não foi possível concluir ('+(c||'erro desconhecido')+').');
 }
+/* ---------- vitrine pública: profissional e planos (antes do login) ---------- */
+var VITRINE_PADRAO={ativo:true,
+  prof:{nome:'',cref:'',formacao:'Graduado em Educação Física e especialista em treinamento de força e recomposição corporal. Acompanhamento individualizado com foco em constância, técnica segura e evolução real.',link:'',linkTxt:'Ver perfil completo',whats:''},
+  planos:[
+    {nome:'Consultoria Online + App',preco:'R$ 90',periodo:'/ mês',extra:'',destaque:true,cta:'Assinar / Falar no WhatsApp',itens:['Treinos personalizados no aplicativo com divisão organizada, execução e controle de séries e descanso.','Ajustes periódicos de treino e suporte para dúvidas online.']},
+    {nome:'Consultoria Online + Check-in Quinzenal',preco:'R$ 130',periodo:'/ mês',extra:'',destaque:false,cta:'Quero acompanhamento próximo',itens:['Tudo da consultoria online + revisão mais próxima de carga e estratégia.','Envio de vídeos para análise de execução e correção de movimento.']},
+    {nome:'Personal Presencial (Avulso)',preco:'R$ 70',periodo:'/ hora-aula',extra:'',destaque:false,cta:'Agendar aula avulsa',itens:['Aula presencial 1 a 1 com correção de postura e intensidade em tempo real.','Ideal para aula experimental, ajustes pontuais ou dias específicos.']},
+    {nome:'Plano Híbrido (1x presencial/semana + App)',preco:'R$ 340',periodo:'/ mês',extra:'',destaque:false,cta:'Conhecer plano híbrido',itens:['4 aulas presenciais no mês para alinhar técnica e evolução.','Treino diário estruturado no app nos outros dias.']},
+    {nome:'Pacote Presencial Mensal (2x na semana)',preco:'R$ 520',periodo:'/ mês',extra:'R$ 65 por aula',destaque:false,cta:'Garantir vaga presencial',itens:['8 aulas presenciais no mês com agenda fixa.','Acesso completo ao aplicativo.']}
+  ]};
+function vitrineAtual(){
+  var v=S.vitrine||(function(){try{return JSON.parse(lsGet('mf.vitrine')||'null');}catch(e){return null;}})()||VITRINE_PADRAO;
+  var pl=Array.isArray(v.planos)?v.planos:Object.keys(v.planos||{}).sort(function(a,b){return a-b;}).map(function(k){return v.planos[k];});
+  return {ativo:v.ativo!==false,prof:Object.assign({},VITRINE_PADRAO.prof,v.prof||{}),planos:pl.filter(Boolean).map(function(x){var o=Object.assign({},x);o.itens=Array.isArray(o.itens)?o.itens:Object.keys(o.itens||{}).map(function(k){return o.itens[k];});return o;})};
+}
+var vitrineUnsub=null;
+function iniciarVitrine(){
+  if(vitrineUnsub||!rtdb)return;
+  vitrineUnsub=true; /* marcado antes: o retorno pode chegar durante o render */
+  setTimeout(function(){
+    vitrineUnsub=onValue(ref(rtdb,'vitrine'),function(sn){var v=sn.val();S.vitrine=v||null;if(v)lsSet('mf.vitrine',JSON.stringify(v));else lsDel('mf.vitrine');render();},function(){vitrineUnsub=null;});
+  },0);
+}
+function msgPlano(v,pl){
+  var nm=(v.prof.nome||'').split(' ')[0];
+  return 'Olá'+(nm?', '+nm:'')+'! Vim pelo app MF Treinos e tenho interesse no plano *'+pl.nome+'* ('+pl.preco+(pl.periodo?' '+pl.periodo:'')+'). Pode me passar mais informações?';
+}
+function vitrineView(){
+  var v=vitrineAtual();if(!v.ativo)return '';
+  var pf=v.prof,wa=String(pf.whats||'').replace(/\D/g,'').length>=10;
+  var h='<section class="vt" aria-label="Conheça o serviço">';
+  if(pf.nome)h+='<div class="vt-prof"><div class="vt-av" aria-hidden="true">'+iniciais(pf.nome)+'</div><div class="vt-prof-txt"><div class="eyebrow">Seu profissional</div><h2>'+esc(pf.nome)+(pf.cref?' <span class="vt-cref">· CREF '+esc(pf.cref)+'</span>':'')+'</h2>'+
+    (pf.formacao?'<p>'+esc(pf.formacao)+'</p>':'')+
+    '<div class="vt-prof-acts">'+(pf.link?'<a class="btn gold" href="'+esc(/^https?:/i.test(pf.link)?pf.link:'https://'+pf.link)+'" target="_blank" rel="noopener">'+esc(pf.linkTxt||'Ver perfil completo')+'</a>':'')+
+    (wa?'<a class="btn ghost" href="'+linkWhats(pf.whats,'Olá'+(pf.nome?', '+pf.nome.split(' ')[0]:'')+'! Vim pelo app MF Treinos e gostaria de mais informações.')+'" target="_blank" rel="noopener">Falar no WhatsApp</a>':'')+'</div></div></div>';
+  if(v.planos.length){
+    h+='<div class="vt-tit"><div class="eyebrow">Planos</div><h2>Escolha como quer treinar</h2><p class="muted">Toque no plano para falar direto com o profissional pelo WhatsApp.</p></div><div class="vt-planos">'+
+      v.planos.map(function(pl){
+        return '<article class="vt-plano'+(pl.destaque?' destaque':'')+'">'+(pl.destaque?'<span class="vt-tag">Mais escolhido</span>':'')+
+          '<h3>'+esc(pl.nome)+'</h3><p class="vt-preco"><b>'+esc(pl.preco)+'</b>'+(pl.periodo?' <span>'+esc(pl.periodo)+'</span>':'')+'</p>'+(pl.extra?'<p class="vt-extra">'+esc(pl.extra)+'</p>':'')+
+          '<ul>'+pl.itens.filter(Boolean).map(function(it){return '<li>'+esc(it)+'</li>';}).join('')+'</ul>'+
+          (wa?'<a class="btn '+(pl.destaque?'gold':'ghost')+' vt-cta" href="'+linkWhats(pf.whats,msgPlano(v,pl))+'" target="_blank" rel="noopener">'+esc(pl.cta||'Quero esse plano')+'</a>':'')+'</article>';
+      }).join('')+'</div>';
+    h+='<p class="vt-rodape">'+(wa?'Para mais informações, <a href="'+linkWhats(pf.whats,'Olá! Vim pelo app MF Treinos e gostaria de mais informações sobre os planos.')+'" target="_blank" rel="noopener">fale no WhatsApp</a>.':'Para mais informações, fale com o profissional.')+'</p>';
+  }
+  return h+'</section>';
+}
+/* editor da vitrine (administrativo) */
+function vtCampo(rot,campo,val,ph,area){
+  return '<label class="f">'+rot+(area?'<textarea id="vt-'+campo.replace(/\./g,'-')+'" data-vt="'+campo+'" rows="3" placeholder="'+esc(ph||'')+'">'+esc(val||'')+'</textarea>':'<input id="vt-'+campo.replace(/\./g,'-')+'" data-vt="'+campo+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'" autocomplete="off">')+'</label>';
+}
+function vitrineEditor(){
+  if(!S.vtEd)return '<div class="pf-sec"><div class="rowb"><h3>Página inicial (antes do login)</h3><button class="btn ghost sm" data-act="vtEditar">Editar profissional e planos</button></div>'+
+    '<p class="muted">Quem abre o app sem login vê o bloco do profissional e os planos com botão para o WhatsApp.'+(!vitrineAtual().prof.nome?' <b>Preencha o nome e o WhatsApp do profissional para o bloco e os botões aparecerem.</b>':'')+'</p></div>';
+  var e=S.vtEd,pf=e.prof;
+  return '<div class="pf-sec vt-ed"><div class="rowb"><h3>Página inicial (antes do login)</h3>'+
+    '<button class="sw-mini" data-act="vtAtivo" role="switch" aria-checked="'+(e.ativo!==false)+'">'+(e.ativo!==false?'Visível na tela de login':'Oculta')+'</button></div>'+
+    '<div class="vt-ed-grid">'+vtCampo('Nome do profissional','prof.nome',pf.nome,'Ex.: Mayara Fernandes')+vtCampo('CREF','prof.cref',pf.cref,'Ex.: 123456-G/SP')+
+    vtCampo('WhatsApp (recebe os contatos)','prof.whats',pf.whats,'Ex.: (11) 98765-4321')+vtCampo('Link do perfil (Instagram, site…)','prof.link',pf.link,'Ex.: instagram.com/seuperfil')+
+    vtCampo('Texto do botão do perfil','prof.linkTxt',pf.linkTxt,'Ver perfil completo')+'</div>'+
+    vtCampo('Formação e apresentação','prof.formacao',pf.formacao,'Graduação, pós e especializações',true)+
+    '<h4 class="vt-ed-sub">Planos</h4>'+e.planos.map(function(pl,i){
+      return '<div class="vt-ed-plano"><div class="rowb"><b>'+(i+1)+'. '+esc(pl.nome||'Novo plano')+'</b><div class="vt-ed-bts">'+
+        '<button class="sw-mini" data-act="vtDestaque" data-i="'+i+'" aria-pressed="'+!!pl.destaque+'">'+(pl.destaque?'★ Mais escolhido':'☆ Destacar')+'</button>'+
+        '<button class="btn ghost sm" data-act="vtMover" data-i="'+i+'" data-dir="-1" aria-label="Subir"'+(i===0?' disabled':'')+'>↑</button><button class="btn ghost sm" data-act="vtMover" data-i="'+i+'" data-dir="1" aria-label="Descer"'+(i===e.planos.length-1?' disabled':'')+'>↓</button>'+
+        '<button class="btn ghost sm t-del" data-act="vtRemover" data-i="'+i+'">Remover</button></div></div>'+
+        '<div class="vt-ed-grid">'+vtCampo('Nome do plano','planos.'+i+'.nome',pl.nome,'Ex.: Consultoria Online + App')+vtCampo('Preço','planos.'+i+'.preco',pl.preco,'Ex.: R$ 90')+
+        vtCampo('Período','planos.'+i+'.periodo',pl.periodo,'Ex.: / mês')+vtCampo('Observação do preço','planos.'+i+'.extra',pl.extra,'Ex.: R$ 65 por aula')+
+        vtCampo('Texto do botão','planos.'+i+'.cta',pl.cta,'Ex.: Quero esse plano')+'</div>'+
+        vtCampo('O que inclui (um item por linha)','planos.'+i+'.itens',(pl.itens||[]).join('\n'),'',true)+'</div>';
+    }).join('')+
+    '<button class="btn ghost" data-act="vtNovo">+ Adicionar plano</button>'+
+    (e.erro?'<p class="erro-txt" role="alert">'+esc(e.erro)+'</p>':'')+
+    '<div class="acts"><button class="btn gold" data-act="vtSalvar"'+(e.salvando?' disabled':'')+'>'+(e.salvando?'Salvando…':'Salvar página inicial')+'</button><button class="btn ghost" data-act="vtCancelar">Descartar</button></div></div>';
+}
+async function vtSalvar(){
+  var e=S.vtEd;if(!e)return;e.salvando=true;e.erro='';render();
+  var d={ativo:e.ativo!==false,prof:{},planos:e.planos.map(function(pl){return {nome:(pl.nome||'').trim(),preco:(pl.preco||'').trim(),periodo:(pl.periodo||'').trim(),extra:(pl.extra||'').trim(),cta:(pl.cta||'').trim(),destaque:!!pl.destaque,itens:(pl.itens||[]).map(function(x){return String(x).trim();}).filter(Boolean)};}).filter(function(pl){return pl.nome;}),atualizadoEm:Date.now()};
+  Object.keys(e.prof).forEach(function(k){d.prof[k]=String(e.prof[k]||'').trim();});
+  try{await set(ref(rtdb,'vitrine'),d);S.vtEd=null;toast('Página inicial salva. Já aparece para quem abre o app.');}
+  catch(x){e.salvando=false;e.erro='O banco recusou. Confira se as regras novas do Firebase foram publicadas.';}
+  render();
+}
 function authView(){
   var c;
   if(S.auth==='loading')c='<p>Carregando…</p>';
@@ -4279,7 +4412,8 @@ function authView(){
     (S.authErr?'<p class="auth-erro" role="alert">'+esc(S.authErr)+'</p>':'')+
     '<button type="submit" class="btn gold"'+(S.authBusy?' disabled':'')+'>'+(S.authBusy?'Aguarde…':'Entrar')+'</button></form>'+
     '<button class="linkbtn" data-act="esqueci">Esqueci minha senha</button>';
-  return '<section class="entry"><div class="entry-card auth-card"><div class="entry-copy">'+c+'</div>'+HERO+'</div></section>';
+  if(S.auth!=='config')iniciarVitrine();
+  return '<section class="entry"><div class="entry-card auth-card"><div class="entry-copy">'+c+'</div>'+HERO+'</div></section>'+(S.auth==='config'?'':vitrineView());
 }
 
 function iniciarDados(){
