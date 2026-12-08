@@ -1233,6 +1233,27 @@ li.av-card{border:1.5px solid var(--line)}
 .pir-grid input{width:100%;min-height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:0 .6rem;font:inherit;font-weight:700;color:var(--ink)}
 .pir-dica{margin:0;font-size:.8rem}
 .ed-pir-top .linkbtn{white-space:nowrap;flex:none}
+
+/* vitrine: atalho na tela de login e tela própria de planos */
+.vt-atalho{margin-top:32px}
+.vt-abrir{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:18px 22px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .15s,transform .15s}
+.vt-abrir:hover{border-color:var(--gold);transform:translateY(-1px)}
+.vt-abrir-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.vt-abrir-txt b{font-size:clamp(1.2rem,3.5vw,1.5rem);font-weight:800;font-stretch:85%}
+.vt-abrir-txt small{color:var(--muted);font-size:.88rem}
+.vt-abrir-seta{flex:none;width:44px;height:44px;border-radius:14px;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800}
+.vt-tela{margin-top:0}
+.vt-voltar{display:flex}
+.ic-wa{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;flex:none;margin-right:6px;vertical-align:-3px}
+.vt-contato{display:flex;align-items:center;font-size:.95rem}
+.vt-contato .ic-wa{color:#25A55F}
+.vt-contato b{margin-left:4px}
+.vt-planos{display:flex!important;flex-wrap:wrap;justify-content:center;gap:16px}
+.vt-plano{flex:1 1 300px;max-width:360px}
+.vt-cta-box{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.vt-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:0}
+.vt-cta-nota{font-size:.75rem;color:var(--muted);line-height:1.35;text-align:center}
+@media (max-width:560px){.vt-plano{max-width:none}}
 </style>
 
 
@@ -4206,6 +4227,8 @@ document.addEventListener('click',function(ev){
     case 'pnStatus':S.aba='treinos';S.aStatus=d.v;var pa=alunosOrdenados().find(function(x){return pStatus(x).c===d.v;});if(pa)S.sel=pa.id;S.verHist=null;S.verFicha=null;S.verAval=null;window.scrollTo(0,0);break;
     case 'pnCarteira':S.pnFiltro=d.v||'';render();var cz=document.getElementById('pn-carteira');if(cz)cz.scrollIntoView({behavior:'smooth',block:'start'});return;
     case 'pnFiltro':S.pnFiltro=d.v;break;
+    case 'vtPlanos':S.verPlanos=true;window.scrollTo(0,0);break;
+    case 'vtFechar':S.verPlanos=false;window.scrollTo(0,0);break;
     case 'vtEditar':S.vtEd=JSON.parse(JSON.stringify(vitrineAtual()));iniciarVitrine();break;
     case 'vtCancelar':S.vtEd=null;break;
     case 'vtSalvar':vtSalvar();return;
@@ -4351,7 +4374,7 @@ function msgErro(e){
 }
 /* ---------- vitrine pública: profissional e planos (antes do login) ---------- */
 var VITRINE_PADRAO={ativo:true,
-  prof:{nome:'',cref:'',formacao:'Graduado em Educação Física e especialista em treinamento de força e recomposição corporal. Acompanhamento individualizado com foco em constância, técnica segura e evolução real.',link:'',linkTxt:'Ver perfil completo',whats:''},
+  prof:{nome:'Almira Ferreira da Silva',cref:'194425-G/SP',formacao:'Graduada em Educação Física e especialista em treinamento de força e recomposição corporal. Acompanhamento individualizado com foco em constância, técnica segura e evolução real.',link:'',linkTxt:'Ver perfil completo',whats:'(11) 94971-4177'},
   planos:[
     {nome:'Consultoria Online + App',preco:'R$ 90',periodo:'/ mês',extra:'',destaque:true,cta:'Assinar / Falar no WhatsApp',itens:['Treinos personalizados no aplicativo com divisão organizada, execução e controle de séries/descanso.','Ajustes periódicos de treino e suporte para dúvidas online.']},
     {nome:'Consultoria Online + Check-in Quinzenal',preco:'R$ 130',periodo:'/ mês',extra:'',destaque:false,cta:'Quero acompanhamento próximo',itens:['Tudo da consultoria online + revisão mais próxima de carga e estratégia.','Envio de vídeos para análise de execução e correção de movimento.']},
@@ -4362,7 +4385,8 @@ var VITRINE_PADRAO={ativo:true,
 function vitrineAtual(){
   var v=S.vitrine||(function(){try{return JSON.parse(lsGet('mf.vitrine')||'null');}catch(e){return null;}})()||VITRINE_PADRAO;
   var pl=Array.isArray(v.planos)?v.planos:Object.keys(v.planos||{}).sort(function(a,b){return a-b;}).map(function(k){return v.planos[k];});
-  return {ativo:v.ativo!==false,prof:Object.assign({},VITRINE_PADRAO.prof,v.prof||{}),planos:pl.filter(Boolean).map(function(x){var o=Object.assign({},x);o.itens=Array.isArray(o.itens)?o.itens:Object.keys(o.itens||{}).map(function(k){return o.itens[k];});return o;})};
+  var pfv={};Object.keys(v.prof||{}).forEach(function(k){if(String(v.prof[k]||'').trim())pfv[k]=v.prof[k];});
+  return {ativo:v.ativo!==false,prof:Object.assign({},VITRINE_PADRAO.prof,pfv),planos:pl.filter(Boolean).map(function(x){var o=Object.assign({},x);o.itens=Array.isArray(o.itens)?o.itens:Object.keys(o.itens||{}).map(function(k){return o.itens[k];});return o;})};
 }
 var vitrineUnsub=null;
 function iniciarVitrine(){
@@ -4374,25 +4398,34 @@ function iniciarVitrine(){
 }
 function msgPlano(v,pl){
   var nm=(v.prof.nome||'').split(' ')[0];
-  return 'Olá'+(nm?', '+nm:'')+'! Vim pelo app MF Treinos e tenho interesse no plano *'+pl.nome+'* ('+pl.preco+(pl.periodo?' '+pl.periodo:'')+'). Pode me passar mais informações?';
+  return 'Olá'+(nm?', '+nm:'')+'! Vim pelo app MF Treinos e tenho interesse '+(/^plano\b/i.test(pl.nome)?'no *':'no plano *')+pl.nome+'* ('+pl.preco+(pl.periodo?' '+pl.periodo:'')+'). Pode me passar mais informações?';
+}
+var ICO_WA='<svg class="ic-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M8.6 8.4c.3-.6.6-.6.9-.6h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3 0 .6.6 1 1.4 1.8 2.5 2.4.3.1.4.1.6-.1l.6-.7c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.4.4 0 .5-.2 1.2-.8 1.5-.5.3-1.3.5-2.6-.1a10 10 0 0 1-4.6-4.2c-.6-1-.7-1.9-.3-2.6Z"/></svg>';
+/* tela de login: só um atalho discreto para os planos */
+function vitrineAtalho(){
+  var v=vitrineAtual();if(!v.ativo||!v.planos.length)return '';
+  return '<section class="vt-atalho" aria-label="Planos e profissional"><button class="vt-abrir" data-act="vtPlanos"><span class="vt-abrir-txt"><span class="eyebrow">Planos</span><b>Escolha como quer treinar</b><small>'+
+    (v.prof.nome?'Com '+esc(v.prof.nome)+(v.prof.cref?' · CREF '+esc(v.prof.cref):''):'Conheça as opções de acompanhamento')+'</small></span><span class="vt-abrir-seta" aria-hidden="true">→</span></button></section>';
 }
 function vitrineView(){
   var v=vitrineAtual();if(!v.ativo)return '';
-  var pf=v.prof,wa=String(pf.whats||'').replace(/\D/g,'').length>=10;
-  var h='<section class="vt" aria-label="Conheça o serviço">';
-  if(pf.nome)h+='<div class="vt-prof"><div class="vt-av" aria-hidden="true">'+iniciais(pf.nome)+'</div><div class="vt-prof-txt"><div class="eyebrow">Seu profissional</div><h2>'+esc(pf.nome)+(pf.cref?' <span class="vt-cref">· CREF '+esc(pf.cref)+'</span>':'')+'</h2>'+
+  var pf=v.prof,wa=String(pf.whats||'').replace(/\D/g,'').length>=10,pn=(pf.nome||'').split(' ')[0];
+  var h='<section class="vt vt-tela" aria-label="Planos"><div class="vt-voltar"><button class="btn ghost sm" data-act="vtFechar">← Voltar para o login</button></div>';
+  if(pf.nome)h+='<div class="vt-prof"><div class="vt-av" aria-hidden="true">'+iniciais(pf.nome)+'</div><div class="vt-prof-txt"><div class="eyebrow">Profissional responsável</div><h2>'+esc(pf.nome)+(pf.cref?' <span class="vt-cref">· CREF '+esc(pf.cref)+'</span>':'')+'</h2>'+
     (pf.formacao?'<p>'+esc(pf.formacao)+'</p>':'')+
+    (wa?'<p class="vt-contato">'+ICO_WA+' WhatsApp: <b>'+esc(pf.whats)+'</b></p>':'')+
     '<div class="vt-prof-acts">'+(pf.link?'<a class="btn gold" href="'+esc(/^https?:/i.test(pf.link)?pf.link:'https://'+pf.link)+'" target="_blank" rel="noopener">'+esc(pf.linkTxt||'Ver perfil completo')+'</a>':'')+
-    (wa?'<a class="btn ghost" href="'+linkWhats(pf.whats,'Olá'+(pf.nome?', '+pf.nome.split(' ')[0]:'')+'! Vim pelo app MF Treinos e gostaria de mais informações.')+'" target="_blank" rel="noopener">Falar no WhatsApp</a>':'')+'</div></div></div>';
+    (wa?'<a class="btn ghost vt-wa" href="'+linkWhats(pf.whats,'Olá'+(pn?', '+pn:'')+'! Vim pelo app MF Treinos e gostaria de mais informações.')+'" target="_blank" rel="noopener">'+ICO_WA+'Falar no WhatsApp</a>':'')+'</div></div></div>';
   if(v.planos.length){
-    h+='<div class="vt-tit"><div class="eyebrow">Planos</div><h2>Escolha como quer treinar</h2><p class="muted">Toque no plano para falar direto com o profissional pelo WhatsApp.</p></div><div class="vt-planos">'+
+    h+='<div class="vt-tit"><div class="eyebrow">Planos</div><h2>Escolha como quer treinar</h2><p class="muted">'+(wa?'Cada botão abre o WhatsApp de <b>'+esc(pn||'profissional')+'</b> ('+esc(pf.whats)+') com uma mensagem pronta dizendo o plano escolhido.':'Fale com o profissional para contratar.')+'</p></div><div class="vt-planos">'+
       v.planos.map(function(pl){
         return '<article class="vt-plano'+(pl.destaque?' destaque':'')+'">'+(pl.destaque?'<span class="vt-tag">Mais escolhido</span>':'')+
           '<h3>'+esc(pl.nome)+'</h3><p class="vt-preco"><b>'+esc(pl.preco)+'</b>'+(pl.periodo?' <span>'+esc(pl.periodo)+'</span>':'')+'</p>'+(pl.extra?'<p class="vt-extra">'+esc(pl.extra)+'</p>':'')+
           '<ul>'+pl.itens.filter(Boolean).map(function(it){return '<li>'+esc(it)+'</li>';}).join('')+'</ul>'+
-          (wa?'<a class="btn '+(pl.destaque?'gold':'ghost')+' vt-cta" href="'+linkWhats(pf.whats,msgPlano(v,pl))+'" target="_blank" rel="noopener">'+esc(pl.cta||'Quero esse plano')+'</a>':'')+'</article>';
+          (wa?'<div class="vt-cta-box"><a class="btn '+(pl.destaque?'gold':'ghost')+' vt-cta" href="'+linkWhats(pf.whats,msgPlano(v,pl))+'" target="_blank" rel="noopener">'+ICO_WA+esc(pl.cta||'Quero esse plano')+'</a>'+
+            '<small class="vt-cta-nota">Abre o WhatsApp de '+esc(pn)+' com: “tenho interesse '+(/^plano\b/i.test(pl.nome)?'no ':'no plano ')+esc(pl.nome)+'”</small></div>':'')+'</article>';
       }).join('')+'</div>';
-    h+='<p class="vt-rodape">'+(wa?'Para mais informações, <a href="'+linkWhats(pf.whats,'Olá! Vim pelo app MF Treinos e gostaria de mais informações sobre os planos.')+'" target="_blank" rel="noopener">fale no WhatsApp</a>.':'Para mais informações, fale com o profissional.')+'</p>';
+    h+='<p class="vt-rodape">'+(wa?'Para mais informações, <a href="'+linkWhats(pf.whats,'Olá'+(pn?', '+pn:'')+'! Vim pelo app MF Treinos e gostaria de mais informações sobre os planos.')+'" target="_blank" rel="noopener">fale no WhatsApp '+esc(pf.whats)+'</a>.':'Para mais informações, fale com o profissional.')+'</p>';
   }
   return h+'</section>';
 }
@@ -4444,7 +4477,8 @@ function authView(){
     '<button type="submit" class="btn gold"'+(S.authBusy?' disabled':'')+'>'+(S.authBusy?'Aguarde…':'Entrar')+'</button></form>'+
     '<button class="linkbtn" data-act="esqueci">Esqueci minha senha</button>';
   if(S.auth!=='config')iniciarVitrine();
-  return '<section class="entry"><div class="entry-card auth-card"><div class="entry-copy">'+c+'</div>'+HERO+'</div></section>'+(S.auth==='config'?'':vitrineView());
+  if(S.verPlanos&&S.auth!=='config'){var vv=vitrineView();if(vv)return vv;S.verPlanos=false;}
+  return '<section class="entry"><div class="entry-card auth-card"><div class="entry-copy">'+c+'</div>'+HERO+'</div></section>'+(S.auth==='config'?'':vitrineAtalho());
 }
 
 function iniciarDados(){
