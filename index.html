@@ -1285,6 +1285,22 @@ body.sem-selecao{user-select:none;-webkit-user-select:none}
 .pn-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:var(--navy);color:var(--gold);font-size:.9rem;font-weight:800;flex:none}
 .pn-desc{margin:-4px 0 4px;font-size:.88rem}
 .pn-sub{margin:12px 0 2px;font-size:.95rem}
+
+/* ajustes: série do ajuste rápido, pular discreto, respiro na progressão */
+.xl-l{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.1;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1.5px solid var(--acc);border-radius:10px;padding:4px 9px}
+.xl-l small{font-size:.66rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.xl-l b{font-size:.9rem;font-weight:800;color:var(--ink)}
+.set-kg{position:relative}
+.set-kg.ativa{background:color-mix(in srgb,var(--acc) 12%,var(--bg));border-width:2px}
+.kg-tag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:.62rem;font-weight:800;background:var(--acc);color:#fff;border-radius:999px;padding:0 .4rem;line-height:16px;white-space:nowrap}
+.xrodape{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);display:flex}
+.xcard .xpular{position:static!important;display:inline-flex;align-items:center;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;font-weight:600;padding:.3rem .2rem;min-height:36px;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 45%,transparent);text-underline-offset:3px;margin:0}
+.xcard .xpular:hover{color:var(--danger)}
+.prog .pf-sec+.pf-sec{margin-top:26px}
+.pp-conf{display:inline-flex;gap:6px;flex:none}
+.pp-lista li{flex-wrap:wrap}
+.pp-conf{margin-left:auto}
+.pp-conf .btn{min-height:32px;padding:.2rem .65rem;font-size:.8rem}
 </style>
 
 
@@ -2602,7 +2618,7 @@ function pintarDescanso(){
   var rodando=!!REST.id,falta=rodando?Math.max(0,Math.ceil((REST.fim-Date.now())/1000)):REST.padrao;
   c.textContent=fmtSeg(falta);c.classList.toggle('run',rodando);
   var bar=c.closest('.rest');if(bar)bar.classList.toggle('on',rodando);
-  l.textContent=rodando?'Descansando'+(REST.nome?' · '+REST.nome:'')+'…':REST.acabou?'Bora, próxima série!':'Descanso. Marque uma série para começar.';
+  l.textContent=rodando?'Descansando'+(REST.nome?' · '+REST.nome:'')+'…':REST.acabou?'Bora, próxima série!':'Toque em uma série concluída para iniciar o descanso.';
   Array.prototype.forEach.call(document.querySelectorAll('.rchip[data-s]'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.s===(rodando?REST.dur:REST.padrao)));});
   var g=$('#rbig');
   if(g){
@@ -2664,7 +2680,7 @@ function aluno(){
     '<div class="ahead"><span class="avatar">'+iniciais(a.nome)+'</span><div><b>Olá, '+esc(primeiroNome(a))+'</b><small>'+(doDia?'Hoje é dia de '+esc(doDia.nome)+'.':'Próximo: '+esc(prox.nome)+'.')+'</small></div>'+avBtnAluno()+'</div>'+
     '<div class="ltabs" role="tablist" aria-label="Treinos" style="--n:'+Math.min(ts.length,4)+'">'+ts.map(function(t,i){
       var l=letraTreino(t,i),u=prog(t.id).ultimo;
-      var sm=t.dias.indexOf(hoje)>-1?'Hoje':t===prox?'Próximo':u?fmtData(u):' ';
+      var sm=t.dias.indexOf(hoje)>-1?'Treino de hoje':t===prox?'Próximo treino':u?'Feito '+fmtData(u):'Ainda não feito';
       var nm=nomeTreino(t);
       var cl=temLetra(t);
       return '<button class="ltab'+(cl?'':' lt-so-nome')+'" role="tab" data-act="selTreino" data-id="'+esc(t.id)+'" data-k="'+corTreino(l)+'" aria-selected="'+(t===cur)+'" aria-label="'+esc(t.nome)+(sm.trim()?' · '+sm:'')+'">'+
@@ -2682,18 +2698,19 @@ function aluno(){
       var us=ultimaSeries(a.id,e),ja=serieAtiva(p,e),cols=rs.length<=4?rs.length:(rs.length%3===0?3:4);
       var ultTxt=us?(us.unica?fmtKg(+us.cs[0])+' kg':us.cs.map(function(v){return v==null||v===''?'–':fmtKg(+v);}).join(' · ')+' kg'):'';
       return '<li class="xcard'+(tudo?' done':'')+(i===foco?' foco':'')+'" id="xc-'+i+'">'+(i===foco?'<span class="xfoco">Fazendo agora</span>':(!tudo?'<button class="xfazer" data-act="fazerAgora" data-t="'+esc(cur.id)+'" data-i="'+i+'" aria-label="Fazer '+esc(capEx(e.nome))+' agora">Fazer este agora</button>':''))+
-        (!tudo?'<button class="xpular" data-act="pularEx" data-t="'+esc(cur.id)+'" data-i="'+i+'" data-e="'+esc(e.id)+'" aria-label="Pular '+esc(capEx(e.nome))+' hoje">↷ Pular hoje</button>':'')+'<div class="xnum">'+(tudo?'✓':(i+1))+'</div>'+
+'<div class="xnum">'+(tudo?'✓':(i+1))+'</div>'+
         '<div class="xname">'+esc(capEx(e.nome))+'</div>'+execBtn(e)+(e.obs?'<p class="xnote">'+esc(e.obs)+'</p>':'')+'<p class="xscheme">'+esq+'</p>'+
         '<div class="sets" style="--c:'+cols+'">'+rs.map(function(r,j){
           var un=unidade(r),prox=!x[j]&&i===foco&&x.indexOf(false)===j,cj=cargaSerie(cur,p,e,j);
           return '<div class="set-col"><button class="set'+(prox?' prox':'')+'" data-act="serie" data-t="'+esc(cur.id)+'" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+x[j]+'" aria-label="Série '+(j+1)+', '+esc(r)+(un?' '+un:'')+(cj.v!==''?', '+cj.v+' kg':'')+(x[j]?', concluída':prox?', próxima':', pendente')+'">'+esc(r)+'<span>'+(x[j]?'✓ feita':prox?'agora':'série '+(j+1))+'</span></button>'+
-            '<label class="set-kg'+(j===ja&&!tudo?' ativa':'')+'"><span class="sr">Carga da série '+(j+1)+'</span><input id="cg-'+i+'-'+j+'-'+esc(cur.id)+'" inputmode="decimal" enterkeyhint="done" data-carga="'+esc(e.id)+'" data-j="'+j+'" data-t="'+esc(cur.id)+'" value="'+esc(cj.v)+'" placeholder="0"><i>kg</i></label></div>';
+            '<label class="set-kg'+(j===ja&&!tudo?' ativa':'')+'">'+(j===ja&&!tudo?'<em class="kg-tag" aria-hidden="true">± aqui</em>':'')+'<span class="sr">Carga da série '+(j+1)+'</span><input id="cg-'+i+'-'+j+'-'+esc(cur.id)+'" inputmode="decimal" enterkeyhint="done" data-carga="'+esc(e.id)+'" data-j="'+j+'" data-t="'+esc(cur.id)+'" value="'+esc(cj.v)+'" placeholder="0"><i>kg</i></label></div>';
         }).join('')+'</div>'+
-        '<div class="xload"><span class="xl-l">Série '+(ja+1)+'</span><div class="stepper">'+
+        '<div class="xload"><span class="xl-l" aria-live="polite"><small>Ajustando</small><b>Série '+(ja+1)+'</b></span><div class="stepper">'+
           '<button type="button" data-act="cargaPasso" data-dir="-1" data-i="'+i+'" data-j="'+ja+'" data-t="'+esc(cur.id)+'" data-e="'+esc(e.id)+'" aria-label="Diminuir '+fmtKg(passo)+' kg na série '+(ja+1)+'">−'+fmtKg(passo)+'</button>'+
           '<span class="cg-mostra" aria-hidden="true">'+(cargaSerie(cur,p,e,ja).v||'0')+' <i>kg</i></span>'+
           '<button type="button" data-act="cargaPasso" data-dir="1" data-i="'+i+'" data-j="'+ja+'" data-t="'+esc(cur.id)+'" data-e="'+esc(e.id)+'" aria-label="Aumentar '+fmtKg(passo)+' kg na série '+(ja+1)+'">+'+fmtKg(passo)+'</button></div>'+
-          '<span class="xl-info">'+(us?'<b>Último treino: '+ultTxt+'</b> <i>('+new Date(us.fim).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+')</i>':'')+(e.carga?(us?' · ':'')+'sugerido '+esc(e.carga)+' kg':'')+'</span></div></li>';
+          '<span class="xl-info">'+(us?'<b>Último treino: '+ultTxt+'</b> <i>('+new Date(us.fim).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+')</i>':'')+(e.carga?(us?' · ':'')+'sugerido '+esc(e.carga)+' kg':'')+'</span></div>'+
+        (!tudo?'<div class="xrodape"><button class="xpular" data-act="pularEx" data-t="'+esc(cur.id)+'" data-i="'+i+'" data-e="'+esc(e.id)+'" aria-label="Pular '+esc(capEx(e.nome))+' hoje">↷ Pular este exercício hoje</button></div>':'')+'</li>';
     }).join('')+'</ol>'+
     '<div class="cd-wrap">'+cardioBox(cur.id)+'</div>'+
     '<div class="aacts"><button class="btn ghost" data-act="zerar" data-t="'+esc(cur.id)+'"'+(feitas?'':' disabled')+'>Zerar séries</button>'+
@@ -3153,20 +3170,21 @@ function avPill(a){
 }
 
 /* gráficos de evolução: um gráfico por medida, linha única */
-function grafico(titulo,un,dec,pts){
+function grafico(titulo,un,dec,pts,faixa){
   pts=pts.filter(function(p){return p.y!=null;});
   if(pts.length<2)return '';
   var ult=pts[pts.length-1];
   var cab='<div class="gf-cab"><span>'+titulo+'</span><b>'+fmtN(ult.y,dec)+' '+un+'</b>'+
     (pts.length>1?'<small class="'+(ult.y-pts[0].y<=0?'':'')+'">'+(ult.y-pts[0].y>0?'+':'')+fmtN(ult.y-pts[0].y,dec)+' '+un+' desde '+isoBR(pts[0].data)+'</small>':'<small>A evolução aparece a partir da 2ª avaliação</small>')+'</div>';
   if(pts.length<2)return '<div class="gf">'+cab+'</div>';
-  var W=320,H=120,pl=8,pr=8,pt=12,pb=22;
+  var W=320,H=130,pl=40,pr=10,pt=12,pb=22;
   var ys=pts.map(function(p){return p.y;}),mn=Math.min.apply(null,ys),mx=Math.max.apply(null,ys);
   if(mx-mn<1e-9){mn-=1;mx+=1;}var pad=(mx-mn)*0.15;mn-=pad;mx+=pad;
+  if(faixa&&mx-mn<faixa){var mid=(mx+mn)/2;mn=mid-faixa/2;mx=mid+faixa/2;} /* evita inclinação exagerada em variações pequenas */
   var x0=pts[0].t,x1=pts[pts.length-1].t;if(x1===x0)x1=x0+1;
   function X(t){return pl+(W-pl-pr)*(t-x0)/(x1-x0);}function Y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));}
   var linha=pts.map(function(p,i){return (i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.y).toFixed(1);}).join(' ');
-  var grade=[0.25,0.5,0.75].map(function(f){var y=pt+(H-pt-pb)*f;return '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" class="gf-grid"/>';}).join('');
+  var grade=[0,0.5,1].map(function(f){var y=pt+(H-pt-pb)*f,v=mx-(mx-mn)*f;return '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" class="gf-grid"/><text x="'+(pl-6)+'" y="'+(y+4)+'" class="gf-tx" text-anchor="end">'+fmtN(v,mx-mn<6?1:0)+'</text>';}).join('');
   var pontos=pts.map(function(p){var tip=isoBR(p.data)+' · '+fmtN(p.y,dec)+' '+un;
     return '<g class="gf-pt" data-tip="'+esc(tip)+'"><circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="12" class="gf-hit"/><circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="5.5" class="gf-dot"/></g>';}).join('');
   return '<div class="gf">'+cab+'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(titulo)+': de '+fmtN(pts[0].y,dec)+' a '+fmtN(ult.y,dec)+' '+un+'">'+grade+
@@ -3176,7 +3194,7 @@ function grafico(titulo,un,dec,pts){
 function graficosAv(lista){
   var P=function(k,fn){return lista.map(function(a){return {t:isoMs(a.data),data:a.data,y:fn?fn(a):num(a[k])};});};
   if(lista.length<2)return '<p class="muted gf-nota">Os gráficos de evolução das medidas aparecem a partir da 2ª avaliação.</p>';
-  var g=grafico('Peso','kg',1,P('peso'))+grafico('% de gordura','%',1,P('pg'))+grafico('Cintura','cm',1,P('p_cintura'))+grafico('Abdômen','cm',1,P('p_abdomen'));
+  var g=grafico('Peso','kg',1,P('peso'),4)+grafico('% de gordura','%',1,P('pg'),4)+grafico('Cintura','cm',1,P('p_cintura'),6)+grafico('Abdômen','cm',1,P('p_abdomen'),6);
   return g?'<div class="gfs">'+g+'</div>':'';
 }
 
@@ -3473,13 +3491,20 @@ function semTreinoView(a){
 function pesosDe(aid){return Object.keys(S.pesos[aid]||{}).map(function(k){var o=Object.assign({},S.pesos[aid][k]);o.id=k;return o;}).sort(function(a,b){return isoMs(a.data)-isoMs(b.data)||(a.em||0)-(b.em||0);});}
 function cargasPorExercicio(aid){
   var porEx={};
-  histDe(aid).forEach(function(h){(h.exercicios||[]).forEach(function(x){if(x.carga==null||x.carga==='')return;(porEx[x.nome]=porEx[x.nome]||[]).push({t:h.fim,data:msISO(h.fim),y:+x.carga,treino:h.treinoNome});});});
+  histDe(aid).forEach(function(h){(h.exercicios||[]).forEach(function(x){if(x.carga==null||x.carga==='')return;var nm=capEx(x.nome);(porEx[nm]=porEx[nm]||[]).push({t:h.fim,data:msISO(h.fim),y:+x.carga,treino:h.treinoNome});});});
+  /* "Rosca direta" e "Rosca direta com barra ou halteres" viram uma entrada só (fica o nome mais completo) */
+  var nomes=Object.keys(porEx).sort(function(a,b){return normEx(b).length-normEx(a).length;});
+  nomes.forEach(function(curto){
+    var k=normEx(curto);if(!k||!porEx[curto])return;
+    var longo=nomes.find(function(n){return n!==curto&&porEx[n]&&normEx(n).indexOf(k+' ')===0;});
+    if(longo){porEx[longo]=porEx[longo].concat(porEx[curto]).sort(function(a,b){return a.t-b.t;});delete porEx[curto];}
+  });
   return porEx;
 }
 function graficoPeso(aid,doAluno){
   var ps=pesosDe(aid);
   if(ps.length===1)return doAluno?'<p class="muted gf-nota">O gráfico de evolução aparece a partir do 2º registro.</p>':'<p class="muted">Um registro até agora: '+fmtN(num(ps[0].peso),1)+' kg em '+isoBR(ps[0].data)+'.</p>';
-  return ps.length?'<div class="gfs gf-um">'+grafico('Peso corporal','kg',1,ps.map(function(x){return {t:isoMs(x.data),data:x.data,y:num(x.peso)};}))+'</div>':'';
+  return ps.length?'<div class="gfs gf-um">'+grafico('Peso corporal','kg',1,ps.map(function(x){return {t:isoMs(x.data),data:x.data,y:num(x.peso)};}),4)+'</div>':'';
 }
 function progView(a){
   var ps=pesosDe(a.id),porEx=cargasPorExercicio(a.id),nomes=Object.keys(porEx).sort(function(x,y){return porEx[y].length-porEx[x].length||x.localeCompare(y);});
@@ -3494,7 +3519,8 @@ function progView(a){
       graficoPeso(a.id,true)+'<div class="pp-hist"><p class="pp-hist-t">Registros</p><ul class="pp-lista">'+ps.slice().reverse().slice(0,6).map(function(x,i,arr){
       var ant=arr[i+1],d=ant?num(x.peso)-num(ant.peso):null;
       return '<li'+(x.id===S.pesoNovo?' class="novo"':'')+'><span>'+isoBR(x.data)+'</span><b>'+fmtN(num(x.peso),1)+' kg</b>'+(d!=null?'<small class="'+(d>0?'sobe':d<0?'desce':'')+'">'+(d>0?'+':'')+fmtN(d,1)+' kg</small>':'<small></small>')+
-        '<button class="pp-del" data-act="delPeso" data-id="'+esc(x.id)+'" aria-label="Apagar registro de '+isoBR(x.data)+'">✕</button></li>';
+        (S.pesoDel===x.id?'<span class="pp-conf"><button class="btn danger sm" data-act="delPeso" data-id="'+esc(x.id)+'">Apagar</button><button class="btn ghost sm" data-act="delPesoNao">Manter</button></span>':
+          '<button class="pp-del" data-act="delPesoAsk" data-id="'+esc(x.id)+'" aria-label="Apagar registro de '+isoBR(x.data)+'">✕</button>')+'</li>';
     }).join('')+'</ul></div>':'<p class="muted">Registre o seu peso de tempos em tempos (por exemplo, uma vez por semana, no mesmo horário) para ver a sua evolução aqui.</p>')+'</div>';
   h+='<div class="pf-sec"><h3>Carga por exercício</h3>';
   if(!nomes.length)h+='<p class="muted">Conclua treinos com a carga preenchida. A cada treino concluído, a carga usada em cada exercício entra neste gráfico.</p>';
@@ -3503,7 +3529,7 @@ function progView(a){
     h+='<label class="f">Exercício<select data-progex="1">'+nomes.map(function(n){return '<option value="'+esc(n)+'"'+(n===S.progEx?' selected':'')+'>'+esc(n)+' ('+porEx[n].length+')</option>';}).join('')+'</select></label>'+
       '<div class="av-calc"><div><span>Última carga</span><b>'+fmtKg(ult.y)+' kg</b><small>'+isoBR(ult.data)+'</small></div><div><span>Melhor carga</span><b>'+fmtKg(melhor)+' kg</b></div>'+
       (pts.length>1?'<div><span>Desde o início</span><b>'+(ult.y-pts[0].y>0?'+':'')+fmtKg(ult.y-pts[0].y)+' kg</b><small>desde '+isoBR(pts[0].data)+'</small></div>':'')+'</div>'+
-      '<div class="gfs gf-um">'+grafico(esc(S.progEx),'kg',1,pts)+'</div>'+
+      '<div class="gfs gf-um">'+grafico(esc(S.progEx),'kg',1,pts,10)+'</div>'+
       '<ul class="pp-lista">'+pts.slice().reverse().slice(0,6).map(function(x){return '<li><span>'+isoBR(x.data)+'</span><b>'+fmtKg(x.y)+' kg</b><small>'+esc(x.treino||'')+'</small></li>';}).join('')+'</ul>';
   }
   h+='</div><div class="pf-sec"><h3>Últimos treinos concluídos</h3>'+(histDe(a.id).length?listaSessoes(a.id,5):'<p class="muted">Seus treinos concluídos aparecem aqui, com duração, séries e esforço.</p>')+'</div></section>';
@@ -4355,7 +4381,9 @@ document.addEventListener('click',function(ev){
     case 'abaAluno':S.alunoAba=d.v==='treino'?null:d.v;S.avAberta=null;S.sairConfirm=false;window.scrollTo(0,0);break;
     case 'instalarApp':instalarApp();return;
     case 'registrarPeso':registrarPeso();return;
-    case 'delPeso':apagarPeso(d.id);return;
+    case 'delPesoAsk':S.pesoDel=d.id;clearTimeout(S._pdT);S._pdT=setTimeout(function(){if(S.pesoDel===d.id){S.pesoDel=null;render();}},6000);break;
+    case 'delPesoNao':S.pesoDel=null;break;
+    case 'delPeso':S.pesoDel=null;apagarPeso(d.id);toast('Registro de peso apagado.');return;
     case 'sairAsk':S.sairConfirm=true;break;
     case 'sairCancel':S.sairConfirm=false;break;
     case 'wakeToggle':lsSet('mf.wake',lsGet('mf.wake')==='0'?'1':'0');break;
@@ -4514,11 +4542,10 @@ function vitrineView(){
   var h='<section class="vt vt-tela" aria-label="Planos"><div class="vt-voltar"><button class="btn ghost sm" data-act="vtFechar">← Voltar para o login</button></div>';
   if(pf.nome)h+='<div class="vt-prof"><div class="vt-av" aria-hidden="true">'+iniciais(pf.nome)+'</div><div class="vt-prof-txt"><div class="eyebrow">Profissional responsável</div><h2>'+esc(pf.nome)+(pf.cref?' <span class="vt-cref">· CREF '+esc(pf.cref)+'</span>':'')+'</h2>'+
     (pf.formacao?'<p>'+esc(pf.formacao)+'</p>':'')+
-    (wa?'<p class="vt-contato">'+ICO_WA+' WhatsApp: <b>'+esc(pf.whats)+'</b></p>':'')+
     '<div class="vt-prof-acts">'+(pf.link?'<a class="btn gold" href="'+esc(/^https?:/i.test(pf.link)?pf.link:'https://'+pf.link)+'" target="_blank" rel="noopener">'+esc(pf.linkTxt||'Ver perfil completo')+'</a>':'')+
     (wa?'<a class="btn ghost vt-wa" href="'+linkWhats(pf.whats,'Olá'+(pn?', '+pn:'')+'! Vim pelo app MF Treinos e gostaria de mais informações.')+'" target="_blank" rel="noopener">'+ICO_WA+'Falar no WhatsApp</a>':'')+'</div></div></div>';
   if(v.planos.length){
-    h+='<div class="vt-tit"><div class="eyebrow">Planos</div><h2>Escolha como quer treinar</h2><p class="muted">'+(wa?'Cada botão abre o WhatsApp de <b>'+esc(pn||'profissional')+'</b> ('+esc(pf.whats)+') com uma mensagem pronta dizendo o plano escolhido.':'Fale com o profissional para contratar.')+'</p></div><div class="vt-planos">'+
+    h+='<div class="vt-tit"><div class="eyebrow">Planos</div><h2>Escolha como quer treinar</h2><p class="muted">'+(wa?'Cada botão abre o WhatsApp de <b>'+esc(pn||'profissional')+'</b> com uma mensagem pronta dizendo o plano escolhido.':'Fale com o profissional para contratar.')+'</p></div><div class="vt-planos">'+
       v.planos.map(function(pl){
         return '<article class="vt-plano'+(pl.destaque?' destaque':'')+'">'+(pl.destaque?'<span class="vt-tag">Mais escolhido</span>':'')+
           '<h3>'+esc(pl.nome)+'</h3><p class="vt-preco"><b>'+esc(pl.preco)+'</b>'+(pl.periodo?' <span>'+esc(pl.periodo)+'</span>':'')+'</p>'+(pl.extra?'<p class="vt-extra">'+esc(pl.extra)+'</p>':'')+
@@ -4526,7 +4553,7 @@ function vitrineView(){
           (wa?'<div class="vt-cta-box"><a class="btn '+(pl.destaque?'gold':'ghost')+' vt-cta" href="'+linkWhats(pf.whats,msgPlano(v,pl))+'" target="_blank" rel="noopener">'+ICO_WA+esc(pl.cta||'Quero esse plano')+'</a>'+
             '<small class="vt-cta-nota">Abre o WhatsApp de '+esc(pn)+' com: “tenho interesse '+(/^plano\b/i.test(pl.nome)?'no ':'no plano ')+esc(pl.nome)+'”</small></div>':'')+'</article>';
       }).join('')+'</div>';
-    h+='<p class="vt-rodape">'+(wa?'Para mais informações, <a href="'+linkWhats(pf.whats,'Olá'+(pn?', '+pn:'')+'! Vim pelo app MF Treinos e gostaria de mais informações sobre os planos.')+'" target="_blank" rel="noopener">fale no WhatsApp '+esc(pf.whats)+'</a>.':'Para mais informações, fale com o profissional.')+'</p>';
+    h+='<p class="vt-rodape">'+(wa?'Para mais informações, <a href="'+linkWhats(pf.whats,'Olá'+(pn?', '+pn:'')+'! Vim pelo app MF Treinos e gostaria de mais informações sobre os planos.')+'" target="_blank" rel="noopener">fale no WhatsApp</a>.':'Para mais informações, fale com o profissional.')+'</p>';
   }
   return h+'</section>';
 }
