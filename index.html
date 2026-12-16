@@ -1301,6 +1301,20 @@ body.sem-selecao{user-select:none;-webkit-user-select:none}
 .pp-lista li{flex-wrap:wrap}
 .pp-conf{margin-left:auto}
 .pp-conf .btn{min-height:32px;padding:.2rem .65rem;font-size:.8rem}
+
+/* biset */
+.xcard.bi{border-left:4px solid var(--acc)}
+.xcard.bi::before{content:attr(data-bi);position:absolute;left:14px;top:-10px;background:var(--acc);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:.1rem .55rem}
+.excards .xcard.bi-a{margin-bottom:4px;border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+.excards .xcard.bi-b{margin-top:6px;border-top-left-radius:6px;border-top-right-radius:6px}
+.ed-bi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:.85rem;background:var(--bg);border-radius:12px;padding:8px 10px}
+.ed-bi.on{border:1.5px solid color-mix(in srgb,var(--gold) 60%,transparent)}
+.ed-bi.info{color:var(--muted)}
+.ed-bi span{flex:1;min-width:180px}
+.ed-bi-av{flex-basis:100%;color:#A15C00;font-weight:700}
+.bi-tag{font-style:normal;font-size:.66rem;font-weight:800;text-transform:uppercase;background:var(--gold);color:var(--navy);border-radius:999px;padding:.05rem .45rem;margin-right:6px;vertical-align:1px}
+.exl li.exl-bi{border-left:3px solid var(--gold);padding-left:8px}
+.exl li.exl-bi-a{border-bottom-style:none}
 </style>
 
 
@@ -1797,6 +1811,19 @@ function delTreino(id){
   delete S.progresso[id];
   persist('treinos',id,null);persist('progresso',id,null);
 }
+/* biset: o exercício marcado como biset forma par com o seguinte; série 1 do 1º → série 1 do 2º → descanso → série 2… */
+function bisetPapeis(t){
+  var r={},L=t.exercicios||[],k=0;
+  while(k<L.length){if(L[k].biset&&k+1<L.length){r[k]={papel:'a',par:k+1};r[k+1]={papel:'b',par:k};k+=2;}else k++;}
+  return r;
+}
+function proxNoPar(p,t,i){
+  var bp=bisetPapeis(t)[i];if(!bp)return null;
+  var ia=bp.papel==='a'?i:bp.par,ib=bp.papel==='a'?bp.par:i,A=t.exercicios[ia],B=t.exercicios[ib];
+  var xa=pulou(p,A)?[]:seriesDe(p,A),xb=pulou(p,B)?[]:seriesDe(p,B),n=Math.max(xa.length,xb.length);
+  for(var j=0;j<n;j++){if(j<xa.length&&!xa[j])return {i:ia,j:j};if(j<xb.length&&!xb[j])return {i:ib,j:j};}
+  return null;
+}
 function pulou(p,e){return (p.pulados||[]).indexOf(e.id)>-1;}
 function fimEx(p,e){return pulou(p,e)||seriesDe(p,e).every(Boolean);}
 function prog(id){var p=S.progresso[id]||{};var r={feitos:(p.feitos||[]).slice(),sessoes:p.sessoes||0,series:Object.assign({},p.series||{}),cargas:Object.assign({},p.cargas||{}),ultimo:p.ultimo||0};
@@ -2217,7 +2244,8 @@ function tcard(t){
     '<div class="t-meta"><b>'+t.exercicios.length+'</b><span>'+(t.exercicios.length===1?'exercício':'exercícios')+'</span></div></div>'+
     '<p class="t-resumo">'+ses+(ses===1?' sessão':' sessões')+' · '+(p&&p.ultimo?'último em '+new Date(p.ultimo).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'ainda não feito')+(f?' · <b>'+f+'/'+t.exercicios.length+' hoje</b>':'')+'</p>'+
     (function(){var LIM=6,ab=S.tAberto&&S.tAberto[t.id],lst=ab?t.exercicios:t.exercicios.slice(0,LIM),resto=t.exercicios.length-LIM;
-      return '<ul class="exl">'+lst.map(function(e){return '<li><span>'+esc(capEx(e.nome))+'</span><span>'+esc(e.series)+'×'+esc(e.reps)+(e.carga?' · '+esc(e.carga)+' kg':'')+'</span></li>';}).join('')+'</ul>'+
+      var bpt=bisetPapeis(t);
+      return '<ul class="exl">'+lst.map(function(e,k){var b=bpt[k];return '<li'+(b?' class="exl-bi exl-bi-'+b.papel+'"':'')+'><span>'+(b&&b.papel==='a'?'<em class="bi-tag">Biset</em>':'')+esc(capEx(e.nome))+'</span><span>'+esc(e.series)+'×'+esc(e.reps)+(e.carga?' · '+esc(e.carga)+' kg':'')+'</span></li>';}).join('')+'</ul>'+
         (resto>0?'<button class="linkbtn t-mais" data-act="tAbrir" data-id="'+esc(t.id)+'" aria-expanded="'+!!ab+'">'+(ab?'Mostrar menos':'Ver todos (+'+resto+')')+'</button>':'');})()+
     '<div class="acts">'+(S.confirm==='t:'+t.id?
       '<span class="muted">Excluir este treino?</span><button class="btn danger sm" data-act="delTreinoYes" data-id="'+esc(t.id)+'">Sim, excluir</button><button class="btn ghost sm" data-act="cancelConfirm">Cancelar</button>':
@@ -2274,6 +2302,15 @@ function pirGravar(e,R,C){
   var temC=C.some(function(x){return String(x||'').trim();});
   e.carga=temC?C.map(function(x){return String(x||'').trim()||'0';}).join('-'):'';
 }
+function edBiset(ed,i){
+  var L=ed.exercicios,bp=bisetPapeis({exercicios:L})[i];
+  if(bp&&bp.papel==='b')return '<div class="ed-bi info"><b>Biset</b> · 2º do par com “'+esc(capEx(L[bp.par].nome)||'exercício anterior')+'”. O descanso acontece depois deste.</div>';
+  if(i>=L.length-1)return '';
+  var on=!!(bp&&bp.papel==='a'),nx=L[i+1];
+  var aviso=on&&String(parseInt(nx.series,10)||'')!==String(parseInt(L[i].series,10)||'')?'<small class="ed-bi-av">As séries são diferentes ('+(L[i].series||'?')+' e '+(nx.series||'?')+'). O ideal no biset é o mesmo número.</small>':'';
+  return '<div class="ed-bi'+(on?' on':'')+'"><button class="sw-mini" data-act="edBiset" data-i="'+i+'" role="switch" aria-checked="'+on+'">'+(on?'✓ Biset ativado':'Fazer biset')+'</button>'+
+    '<span>'+(on?'Alterna com “'+esc(capEx(nx.nome)||'próximo exercício')+'”: série deste → série do próximo → descanso.':'Junta este exercício com o próximo (“'+esc(capEx(nx.nome)||'próximo')+'”), sem descanso entre eles.')+'</span>'+aviso+'</div>';
+}
 function edPiramide(e,i){
   var rp=String(e.reps||'').split(/\s*-\s*/).filter(Boolean);
   var pir=e._pir!=null?e._pir:rp.length>1;e._pir=pir;
@@ -2310,7 +2347,7 @@ function editor(){
         '<label class="f">Repetições<input id="ex-'+i+'-reps" data-f="ex" data-k="reps" data-i="'+i+'" value="'+esc(e.reps)+'" placeholder="12 ou 12-10-8"></label>'+
         '<label class="f">Carga (kg)<input id="ex-'+i+'-carga" data-f="ex" data-k="carga" data-i="'+i+'" value="'+esc(e.carga)+'" placeholder="20 ou 20-25-30"></label>'+
         '<label class="f">Descanso (s)<input id="ex-'+i+'-desc" inputmode="numeric" data-f="ex" data-k="descanso" data-i="'+i+'" value="'+esc(e.descanso)+'"></label></div>'+
-        edPiramide(e,i)+
+        edPiramide(e,i)+edBiset(ed,i)+
         '<label class="f">Observação para o aluno<input id="ex-'+i+'-obs" data-f="ex" data-k="obs" data-i="'+i+'" value="'+esc(e.obs)+'" placeholder="Ex.: controle a descida" autocomplete="off"></label></div>';
     }).join('')+
     '<button class="btn ghost" data-act="addEx">+ Adicionar exercício</button></div>'+
@@ -2363,6 +2400,23 @@ function marcarSerie(tid,i,j){
     var prox=-1;for(var q=i+1;q<t.exercicios.length&&prox<0;q++){if(!seriesDe(p,t.exercicios[q]).every(Boolean))prox=q;}
     for(var q2=0;q2<i&&prox<0;q2++){if(!seriesDe(p,t.exercicios[q2]).every(Boolean))prox=q2;}
     if(prox>=0)S.rolarPara=prox;
+  }
+  var bpp=a[j]?bisetPapeis(t)[i]:null;
+  if(bpp){
+    var nx2=proxNoPar(p,t,i);
+    if(bpp.papel==='a'&&nx2&&nx2.i===bpp.par){
+      var eb=t.exercicios[bpp.par],rsb=repsSeries(eb),cb=cargaSerie(t,p,eb,nx2.j);
+      pararDescanso();p.foco=bpp.par;salvarProg(tid,p);
+      toast('Biset: agora '+capEx(eb.nome)+' · série '+(nx2.j+1)+' ('+rsb[nx2.j]+(unidade(rsb[nx2.j])?' reps':'')+(cb.v!==''?' · '+cb.v+' kg':'')+'), sem descanso.');
+      return;
+    }
+    if(nx2){
+      var ea=t.exercicios[nx2.i],rsa=repsSeries(ea),ca=cargaSerie(t,p,ea,nx2.j),ia2=bpp.papel==='a'?i:bpp.par,eA=t.exercicios[ia2];
+      p.foco=nx2.i;salvarProg(tid,p);
+      iniciarDescanso(parseInt(eA.descanso,10)||parseInt(e.descanso,10)||REST.padrao,'Biset',
+        'Próxima volta: '+capEx(ea.nome)+' · série '+(nx2.j+1)+' · '+rsa[nx2.j]+(unidade(rsa[nx2.j])?' reps':'')+(ca.v!==''?' · '+ca.v+' kg':'')+(nx2.i===ia2?' + '+capEx(t.exercicios[bpp.papel==='a'?bpp.par:i].nome):''));
+      return;
+    }
   }
   if(a[j]){
     var info='',jp=a.indexOf(false);
@@ -2694,14 +2748,15 @@ function aluno(){
       if(pulou(p,e))return '<li class="xcard pulado" id="xc-'+i+'"><div class="xnum" aria-hidden="true">↷</div><div class="xp-linha"><div><div class="xname">'+esc(capEx(e.nome))+'</div><p class="xscheme">Pulado hoje · não entra no treino de hoje</p></div>'+
         '<button class="btn ghost sm" data-act="desfazerPular" data-t="'+esc(cur.id)+'" data-e="'+esc(e.id)+'">Desfazer</button></div></li>';
       var rs=repsSeries(e),x=seriesDe(p,e),tudo=x.every(Boolean);
-      var esq=rs.length+(rs.length===1?' série':' séries')+(e.descanso?' · '+esc(e.descanso)+' s de descanso':'');
+      var bpa=bisetPapeis(cur)[i],npar=bpa&&(i===foco||bpa.par===foco)?proxNoPar(p,cur,i):null;
+      var esq=rs.length+(rs.length===1?' série':' séries')+(bpa?(bpa.papel==='a'?' · alterne com '+esc(capEx(cur.exercicios[bpa.par].nome))+', sem descanso entre eles':' · descanso '+esc(cur.exercicios[bpa.par].descanso||e.descanso||REST.padrao)+' s depois deste'):(e.descanso?' · '+esc(e.descanso)+' s de descanso':''));
       var us=ultimaSeries(a.id,e),ja=serieAtiva(p,e),cols=rs.length<=4?rs.length:(rs.length%3===0?3:4);
       var ultTxt=us?(us.unica?fmtKg(+us.cs[0])+' kg':us.cs.map(function(v){return v==null||v===''?'–':fmtKg(+v);}).join(' · ')+' kg'):'';
-      return '<li class="xcard'+(tudo?' done':'')+(i===foco?' foco':'')+'" id="xc-'+i+'">'+(i===foco?'<span class="xfoco">Fazendo agora</span>':(!tudo?'<button class="xfazer" data-act="fazerAgora" data-t="'+esc(cur.id)+'" data-i="'+i+'" aria-label="Fazer '+esc(capEx(e.nome))+' agora">Fazer este agora</button>':''))+
+      return '<li class="xcard'+(tudo?' done':'')+(i===foco?' foco':'')+(bpa?' bi bi-'+bpa.papel:'')+'" '+(bpa?'data-bi="'+(bpa.papel==='a'?'Biset · 1º de 2':'Biset · 2º de 2')+'" ':'')+'id="xc-'+i+'">'+(i===foco?'<span class="xfoco">Fazendo agora</span>':(!tudo?'<button class="xfazer" data-act="fazerAgora" data-t="'+esc(cur.id)+'" data-i="'+i+'" aria-label="Fazer '+esc(capEx(e.nome))+' agora">Fazer este agora</button>':''))+
 '<div class="xnum">'+(tudo?'✓':(i+1))+'</div>'+
         '<div class="xname">'+esc(capEx(e.nome))+'</div>'+execBtn(e)+(e.obs?'<p class="xnote">'+esc(e.obs)+'</p>':'')+'<p class="xscheme">'+esq+'</p>'+
         '<div class="sets" style="--c:'+cols+'">'+rs.map(function(r,j){
-          var un=unidade(r),prox=!x[j]&&i===foco&&x.indexOf(false)===j,cj=cargaSerie(cur,p,e,j);
+          var un=unidade(r),prox=bpa?(!!npar&&npar.i===i&&npar.j===j):(!x[j]&&i===foco&&x.indexOf(false)===j),cj=cargaSerie(cur,p,e,j);
           return '<div class="set-col"><button class="set'+(prox?' prox':'')+'" data-act="serie" data-t="'+esc(cur.id)+'" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+x[j]+'" aria-label="Série '+(j+1)+', '+esc(r)+(un?' '+un:'')+(cj.v!==''?', '+cj.v+' kg':'')+(x[j]?', concluída':prox?', próxima':', pendente')+'">'+esc(r)+'<span>'+(x[j]?'✓ feita':prox?'agora':'série '+(j+1))+'</span></button>'+
             '<label class="set-kg'+(j===ja&&!tudo?' ativa':'')+'">'+(j===ja&&!tudo?'<em class="kg-tag" aria-hidden="true">± aqui</em>':'')+'<span class="sr">Carga da série '+(j+1)+'</span><input id="cg-'+i+'-'+j+'-'+esc(cur.id)+'" inputmode="decimal" enterkeyhint="done" data-carga="'+esc(e.id)+'" data-j="'+j+'" data-t="'+esc(cur.id)+'" value="'+esc(cj.v)+'" placeholder="0"><i>kg</i></label></div>';
         }).join('')+'</div>'+
@@ -4312,6 +4367,8 @@ document.addEventListener('click',function(ev){
       if(d.v==='piramide'){e._pir=true;if(rp.length<2){var arr=[];for(var k=0;k<n;k++)arr.push(Math.max(1,base-2*k));e.reps=arr.join('-');}}
       else{e._pir=false;e.reps=String(rp[0]||base);var c0=String(e.carga||'').split(/\s*[-\/;]\s*/).filter(Boolean)[0];e.carga=c0||'';}
     })();break;
+    case 'edBiset':(function(){var L=S.editor.exercicios,k=+d.i,e=L[k];if(!e||k>=L.length-1)return;
+      if(e.biset)delete e.biset;else{e.biset=true;if(L[k+1].biset)delete L[k+1].biset;if(!String(L[k+1].series||'').trim())L[k+1].series=e.series;}})();break;
     case 'mvEx':var x=+d.i,y=x+(+d.dir),L=S.editor.exercicios;if(y>=0&&y<L.length){var tmp=L[x];L[x]=L[y];L[y]=tmp;}break;
     case 'selTreino':S.selTreino=d.id;if(S.me&&S.me.papel==='aluno')window.scrollTo(0,0);break;
     case 'selDia':var t=treinosDe(S.alunoId).find(function(z){return z.dias.indexOf(+d.d)>-1;});if(t)S.selTreino=t.id;break;
