@@ -2305,7 +2305,8 @@ function pirGravar(e,R,C){
 function edBiset(ed,i){
   var L=ed.exercicios,bp=bisetPapeis({exercicios:L})[i];
   if(bp&&bp.papel==='b')return '<div class="ed-bi info"><b>Biset</b> · 2º do par com “'+esc(capEx(L[bp.par].nome)||'exercício anterior')+'”. O descanso acontece depois deste.</div>';
-  if(i>=L.length-1)return '';
+  if(i>=L.length-1)return '<div class="ed-bi"><button class="sw-mini" data-act="edBiset" data-i="'+i+'" role="switch" aria-checked="false">Fazer biset</button>'+
+    '<span>Junta este exercício com um segundo, feito logo em seguida sem descanso. Ao ativar, o campo do 2º exercício aparece abaixo.</span></div>';
   var on=!!(bp&&bp.papel==='a'),nx=L[i+1];
   var aviso=on&&String(parseInt(nx.series,10)||'')!==String(parseInt(L[i].series,10)||'')?'<small class="ed-bi-av">As séries são diferentes ('+(L[i].series||'?')+' e '+(nx.series||'?')+'). O ideal no biset é o mesmo número.</small>':'';
   return '<div class="ed-bi'+(on?' on':'')+'"><button class="sw-mini" data-act="edBiset" data-i="'+i+'" role="switch" aria-checked="'+on+'">'+(on?'✓ Biset ativado':'Fazer biset')+'</button>'+
@@ -4367,7 +4368,8 @@ document.addEventListener('click',function(ev){
       if(d.v==='piramide'){e._pir=true;if(rp.length<2){var arr=[];for(var k=0;k<n;k++)arr.push(Math.max(1,base-2*k));e.reps=arr.join('-');}}
       else{e._pir=false;e.reps=String(rp[0]||base);var c0=String(e.carga||'').split(/\s*[-\/;]\s*/).filter(Boolean)[0];e.carga=c0||'';}
     })();break;
-    case 'edBiset':(function(){var L=S.editor.exercicios,k=+d.i,e=L[k];if(!e||k>=L.length-1)return;
+    case 'edBiset':(function(){var L=S.editor.exercicios,k=+d.i,e=L[k];if(!e)return;
+      if(k>=L.length-1){var nv=blankEx();nv.series=e.series;nv.descanso=e.descanso;L.push(nv);e.biset=true;S.focus='#ex-'+(k+1)+'-nome';toast('Biset ativado. Preencha o 2º exercício.');return;}
       if(e.biset)delete e.biset;else{e.biset=true;if(L[k+1].biset)delete L[k+1].biset;if(!String(L[k+1].series||'').trim())L[k+1].series=e.series;}})();break;
     case 'mvEx':var x=+d.i,y=x+(+d.dir),L=S.editor.exercicios;if(y>=0&&y<L.length){var tmp=L[x];L[x]=L[y];L[y]=tmp;}break;
     case 'selTreino':S.selTreino=d.id;if(S.me&&S.me.papel==='aluno')window.scrollTo(0,0);break;
