@@ -1712,21 +1712,33 @@ async function compartilharFicha(a){
   if(navigator.share){try{await navigator.share({title:'Ficha de '+a.nome,text:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   copiarTexto(t,'Ficha copiada. Cole no WhatsApp ou no e-mail.');
 }
-function pdfFicha(a){
-  var ts=treinosDe(a.id);
+/* PDF da ficha: abre a janela na hora (evita bloqueio de pop-up) e completa com as imagens de execução da biblioteca */
+async function pdfFicha(a){
+  var w=window.open('','_blank');
+  if(!w){toast('O navegador bloqueou a janela. Permita pop-ups para gerar o PDF.');return;}
+  try{w.document.open();w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>Gerando ficha…</title><p style="font-family:Arial;color:#14213D;margin:28px">Gerando a ficha com as imagens de execução…</p>');w.document.close();}catch(e){}
+  var ts=treinosDe(a.id),imgs={};
+  var libs={};ts.forEach(function(t){t.exercicios.forEach(function(e){var x=exDoNome(e.nome);if(x&&x.n)libs[x.id]=x;});});
+  await Promise.all(Object.keys(libs).map(function(id){var x=Object.assign({},libs[id]);return exImgsLer(x).then(function(l){if(l&&l.length)imgs[id]=l.length>2?[l[0],l[l.length-1]]:l.slice(0,2);}).catch(function(){});}));
   var corpo=ts.map(function(t){
+    var bp=bisetPapeis(t);
     return '<section><h2>'+esc(t.nome)+(t.grupo?' <small>'+esc(t.grupo)+'</small>':'')+'</h2><p class="d">'+(t.dias.length?ORDEM.filter(function(d){return t.dias.indexOf(d)>-1;}).map(function(d){return DIAS[d];}).join(' · '):'Sem dia definido')+'</p>'+
-      '<table><thead><tr><th>#</th><th>Exercício</th><th>Séries</th><th>Reps</th><th>Carga</th><th>Descanso</th><th>Observação</th></tr></thead><tbody>'+
-      t.exercicios.map(function(e,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(capEx(e.nome))+'</td><td>'+esc(e.series)+'</td><td>'+esc(e.reps)+'</td><td>'+(e.carga?esc(e.carga)+' kg':'—')+'</td><td>'+(e.descanso?esc(e.descanso)+' s':'—')+'</td><td>'+esc(e.obs||'')+'</td></tr>';}).join('')+'</tbody></table></section>';
+      '<table><thead><tr><th>#</th><th>Exercício</th><th>Séries</th><th>Reps</th><th>Carga</th><th>Descanso</th><th class="ex">Execução</th></tr></thead><tbody>'+
+      t.exercicios.map(function(e,i){
+        var x=exDoNome(e.nome),im=x&&imgs[x.id],b=bp[i],notas=[];
+        if(b)notas.push(b.papel==='a'?'Biset com '+capEx(t.exercicios[b.par].nome)+' (sem descanso entre eles)':'Biset · 2º do par');
+        if(e.drop)notas.push('Drop set '+(e.drop.modo==='todas'?'em todas as séries':'na última série')+': reduzir ~'+(e.drop.reducao||25)+'%'+((+e.drop.quedas||1)>1?' ('+e.drop.quedas+'x)':'')+' sem descanso');
+        if(e.obs)notas.push(e.obs);
+        return '<tr'+(b?' class="bi"':'')+'><td>'+(i+1)+'</td><td><b>'+esc(capEx(e.nome))+'</b>'+notas.map(function(n){return '<div class="nt">'+esc(n)+'</div>';}).join('')+'</td><td>'+esc(e.series)+'</td><td>'+esc(e.reps)+'</td><td>'+(e.carga?esc(e.carga)+' kg':'—')+'</td>'+
+          '<td>'+(b&&b.papel==='a'?'—':(e.descanso?esc(e.descanso)+' s':'—'))+'</td><td class="ex">'+(im?im.map(function(u){return '<img src="'+u+'" alt="">';}).join(''):'<span class="sem">—</span>')+'</td></tr>';
+      }).join('')+'</tbody></table></section>';
   }).join('');
   var html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha · '+esc(a.nome)+'</title><style>'+
     'body{font-family:Arial,Helvetica,sans-serif;color:#14213D;margin:28px;-webkit-print-color-adjust:exact;print-color-adjust:exact}header{border-bottom:4px solid #F2B72E;padding-bottom:10px;margin-bottom:18px}header b{background:#14213D;color:#F2B72E;border-radius:8px;padding:2px 8px;margin-right:8px}h1{margin:8px 0 2px;font-size:24px}header p{margin:2px 0;color:#4A5570}'+
-    'section{margin-bottom:20px;break-inside:avoid}h2{font-size:18px;margin:0}h2 small{font-weight:normal;color:#4A5570;font-size:14px}.d{margin:2px 0 8px;color:#4A5570;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#14213D;color:#fff;text-align:left;padding:6px}td{border-bottom:1px solid #ddd;padding:6px}footer{margin-top:24px;font-size:12px;color:#4A5570}'+
+    'section{margin-bottom:20px}tr{break-inside:avoid}td.ex{white-space:nowrap;width:180px}td.ex img{width:84px;height:84px;object-fit:contain;border:1px solid #ddd;border-radius:6px;margin-right:4px;vertical-align:middle;background:#fff}.nt{font-size:11px;color:#4A5570;margin-top:2px}tr.bi td:first-child{border-left:3px solid #F2B72E}.sem{color:#999}h2{font-size:18px;margin:0}h2 small{font-weight:normal;color:#4A5570;font-size:14px}.d{margin:2px 0 8px;color:#4A5570;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#14213D;color:#fff;text-align:left;padding:6px}td{border-bottom:1px solid #ddd;padding:6px}footer{margin-top:24px;font-size:12px;color:#4A5570}'+
     '</style></head><body><header><b>MF</b>MF Treinos<h1>Ficha de '+esc(a.nome)+'</h1>'+(a.objetivo?'<p>Objetivo: '+esc(a.objetivo)+'</p>':'')+(a.responsavelNome?'<p>Personal: '+esc(a.responsavelNome)+(a.responsavelCref?' · CREF '+esc(a.responsavelCref):'')+'</p>':'')+'</header>'+corpo+
     '<footer>Gerada em '+new Date().toLocaleDateString('pt-BR')+'</footer><script>window.onload=function(){setTimeout(function(){window.print();},200);};<\/script></body></html>';
-  var w=window.open('','_blank');
-  if(!w){toast('O navegador bloqueou a janela. Permita pop-ups para gerar o PDF.');return;}
-  w.document.open();w.document.write(html);w.document.close();
+  try{w.document.open();w.document.write(html);w.document.close();}catch(e){toast('Não foi possível montar o PDF.');}
 }
 function modalNovoAluno(){
   var m=S.modalAluno,dup='';
