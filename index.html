@@ -298,6 +298,50 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .imp-check{display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px 0;text-align:left;font-weight:600;min-height:44px}
 .imp-check .box{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--line);color:transparent;font-size:.8rem;flex:none}
 .imp-check[aria-pressed="true"] .box{background:var(--gold);box-shadow:none;color:var(--navy)}
+.imp-modo{align-self:flex-start;flex-wrap:wrap}
+.imp-modo button{border:0;background:none;border-radius:999px;padding:.5rem 1rem;font-weight:700;color:var(--muted);min-height:40px}
+.imp-modo button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.imp-cola{display:flex;flex-direction:column;gap:8px}
+.imp-cola textarea{width:100%;min-height:180px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);padding:.85rem 1rem;font:inherit;font-size:.95rem;line-height:1.5;color:var(--ink);resize:vertical}
+.imp-cola textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,183,46,.25)}
+.imp-dica{font-size:.85rem;line-height:1.5}
+.imp-vazio{background:#FBEFC9;color:#6B4A00;border-radius:14px;padding:12px 14px;font-size:.92rem}
+.imp-res h3{font-size:1.15rem}
+.imp-res p{margin-top:4px}
+.imp-cab{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.imp-cab .imp-tag{align-self:flex-start}
+@media (max-width:640px){.imx input::placeholder{font-size:.75rem}}
+.imp-cab input{border:1.5px solid transparent;border-radius:10px;background:transparent;font:inherit;color:var(--ink);padding:.2rem .45rem;margin-left:-.45rem;width:100%;max-width:420px}
+.imp-cab input:hover,.imp-cab input:focus{border-color:var(--line);background:var(--bg);outline:none}
+.imp-nome{font-size:1.3rem!important;font-weight:800}
+.imp-grupo{font-size:.92rem!important;color:var(--muted)!important}
+.imx-head,.imx{display:grid;grid-template-columns:minmax(0,1fr) 62px 92px 72px 78px 34px;gap:6px;align-items:center}
+.imx-head{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 2px}
+.imx{border-top:1px solid var(--line);padding-top:8px}
+.imx input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:.45rem .55rem;font:inherit;font-size:.9rem;color:var(--ink)}
+.imx input:focus{outline:none;border-color:var(--gold)}
+.imx .imx-n{font-weight:700}
+.imx.conf input[data-imx$=".series"],.imx.conf input[data-imx$=".reps"]{border-color:#E0A21B;background:#FFF7E0}
+.imx-del{width:34px;height:34px;border-radius:10px;border:0;background:none;color:var(--muted);font-size:1.3rem;line-height:1}
+.imx-del:hover{background:#FBE3E1;color:#B3261E}
+.imx-extra{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.imx-flag{border:1.5px solid var(--line);background:none;border-radius:999px;padding:.25rem .7rem;font-size:.8rem;font-weight:700;color:var(--muted);min-height:32px}
+.imx-flag[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.imx-flag:disabled{opacity:.4}
+.imx .imx-obs{flex:1;min-width:160px;font-size:.85rem;padding:.35rem .55rem}
+.imx-aviso{font-size:.78rem;font-weight:700;color:#8A5A00;background:#FBEFC9;border-radius:999px;padding:.15rem .6rem}
+.imx-orig{font-size:.78rem;color:var(--muted)}
+.imx-add{align-self:flex-start}
+.imx-c{display:block;min-width:0}
+.imx-c span{display:none;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-bottom:2px}
+@media (max-width:640px){
+  .imx-head{display:none}
+  .imx{grid-template-columns:repeat(4,minmax(0,1fr)) 34px}
+  .imx .imx-n{grid-column:1/5}
+  .imx-del{grid-column:5;grid-row:1}
+  .imx-c span{display:block}
+  .imx .imx-obs{min-width:100%}
+}
 
 /* perfis e usuários */
 .role-chip{font-size:.8rem;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.3rem .75rem;white-space:nowrap}
@@ -2291,14 +2335,165 @@ function tcard(t){
 }
 function abrirImport(){
   S.editor=null;S.confirm=null;
-  S.importar={pular:true,fichas:FICHAS.map(function(f){return {nome:f.nome,dias:f.dias.slice(),incluir:true,exercicios:f.exercicios};})};
+  S.importar={modo:'texto',texto:'',lidas:null,pular:true,fichas:FICHAS.map(function(f){return {nome:f.nome,dias:f.dias.slice(),incluir:true,exercicios:f.exercicios};})};
+  S.focus='#imp-texto';
+}
+/* ---------- leitura inteligente de ficha escrita ---------- */
+var IMP_VOCAB=['agachamento','búlgaro','extensora','flexora','supino','remada','puxada','rosca','tríceps','bíceps','panturrilha','gêmeos','elevação','lateral','frontal','abdominal','prancha','stiff','levantamento','terra','desenvolvimento','crucifixo','cadeira','mesa','abdutora','adutora','glúteo','pélvica','polia','halter','halteres','barra','máquina','articulado','articulada','inclinado','declinado','sentado','unilateral','afundo','passada','smith','pulldown','francês','testa','martelo','scott','coice','esteira','bicicleta','elíptico','escada','alternada','alternado','encolhimento','serrote','crossover','voador','hack','sumô','abdução','adução','extensão','flexão','arnold','graviton','paralela','paralelas','burpee','polichinelo','corda','kettlebell','romeno','recuo','avanço','infra','supra','oblíquo','lombar','hiperextensão','pullover','posterior','anterior','invertido','inverso','pegada','supinada','pronada','neutra','fechada','aberta','livre','sentada','deitado','deitada','banco','step','caneleira','elástico','mobilidade','alongamento'];
+var IMP_GRUPO_RX=/^(peito|costas|ombros?|b[ií]ceps|tr[ií]ceps|bra[cç]os?|pernas?|inferiores?|superiores?|membros|gl[uú]teos?|posterior(es)?|quadr[ií]ceps|abd[oô]men|abdominais?|core|full ?body|corpo (todo|inteiro)|cardio|panturrilhas?|dorsais?|costas e b[ií]ceps|peito e tr[ií]ceps)\b/i;
+var IMP_DIAS=[[0,/\bdom(ingo)?\b/],[1,/\bseg(unda)?(-?feira)?\b/],[2,/\bter(ca)?(-?feira)?\b/],[3,/\bqua(rta)?(-?feira)?\b/],[4,/\bqui(nta)?(-?feira)?\b/],[5,/\bsex(ta)?(-?feira)?\b/],[6,/\bsab(ado)?\b/]];
+function impSemAc(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function impLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;var m=[],i,j;for(i=0;i<=a.length;i++){m[i]=[i];}for(j=0;j<=b.length;j++)m[0][j]=j;
+  for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length];}
+function impDicionario(){
+  var nomes=[],pal={};
+  exLista().forEach(function(x){nomes.push(x.nome);});
+  S.treinos.forEach(function(t){t.exercicios.forEach(function(e){if(e.nome)nomes.push(e.nome);});});
+  FICHAS.forEach(function(f){f.exercicios.forEach(function(e){nomes.push(e.nome);});});
+  nomes.concat(IMP_VOCAB).forEach(function(n){String(n).split(/[\s\/,()+-]+/).forEach(function(w){if(w.length>=4){var k=impSemAc(w);if(!pal[k])pal[k]=w.toLowerCase();}});});
+  return {nomes:nomes,pal:pal};
+}
+function impAjustarNome(nome,dic){
+  var k=normEx(nome);if(!k)return nome;
+  for(var i=0;i<dic.nomes.length;i++){if(normEx(dic.nomes[i])===k)return dic.nomes[i];}
+  return nome.split(' ').map(function(w){
+    var lim=w.replace(/[^A-Za-zÀ-ÿ]/g,''),kk=impSemAc(lim);if(kk.length<5)return w;
+    if(dic.pal[kk])return w.replace(lim,dic.pal[kk]);
+    var best=null,bd=9;for(var c in dic.pal){if(Math.abs(c.length-kk.length)>1||c[0]!==kk[0])continue;var d=impLev(kk,c);if(d<bd){bd=d;best=c;}}
+    return (best&&bd===1)?w.replace(lim,dic.pal[best]):w;
+  }).join(' ');
+}
+function impReps(x){
+  x=String(x||'').trim().replace(/\s*(?:\/|-)\s*/g,'-').replace(/\s+(?:a|at[eé])\s+/gi,' a ');
+  if(/^(f|falha)$/i.test(x))return 'falha';if(/^m[aá]x/i.test(x))return 'máx';return x;
+}
+function impLinhaEx(orig){
+  var t=orig.replace(/^\s*(?:[-•*·▪►➤✓✔→>]+\s*|\d{1,2}\s*[\.\)ºª°]\s*|\d{1,2}\s+[-–—]\s+)/,'').trim();
+  var e={nome:'',series:'',reps:'',carga:'',descanso:'',obs:'',biset:false,drop:false,conferir:false},obs=[],m;
+  if(/^\+/.test(t)){e.cont=true;t=t.replace(/^\+\s*/,'');}
+  if(/\b(bi-?\s?set|bisset|conjugad[oa]|super-?\s?s[eé]rie)\b/i.test(t)){e.biset=true;t=t.replace(/[(\[]?\s*\b(bi-?\s?set|bisset|conjugad[oa]|super-?\s?s[eé]rie)\b\s*(com\s+(o\s+)?(pr[oó]ximo|seguinte|abaixo))?\s*[)\]]?/ig,' ');}
+  if(/\bdrop(-?\s?set)?\b/i.test(t)){e.drop=true;t=t.replace(/[(\[]?\s*\bdrop(-?\s?set)?\b(\s+na\s+[uú]ltima(\s+s[eé]rie)?)?\s*[)\]]?/ig,' ');}
+  t=t.replace(/\(([^)]*)\)/g,function(a,b){if(/\d\s*[x×]\s*\d|s[eé]ries?|repeti|reps?\b|kg\b|descanso|interval/i.test(b))return ' '+b+' ';if(b.trim())obs.push(b.trim());return ' ';});
+  var N='\\d{1,3}(?:\\s*(?:-|\\/|a|at[eé])\\s*\\d{1,3})*';
+  // descanso
+  t=t.replace(/(?:descanso|desc\.?|intervalo|pausa entre s[eé]ries)\s*(?:de\s*)?[:=]?\s*(\d+(?:[.,]\d+)?)\s*(s\b|seg\w*|"|min\w*|'|m\b)?/i,function(a,n,u){e.descanso=String(/^(min|m\b|')/i.test(u||'')?Math.round(parseFloat(n.replace(',','.'))*60):parseInt(n,10));return ' ';});
+  if(!e.descanso)t=t.replace(/(\d+(?:[.,]\d+)?)\s*(s\b|seg\w*|"|min\w*|')\s*(?:de\s*)?(?:descanso|intervalo)/i,function(a,n,u){e.descanso=String(/^(min|')/i.test(u)?Math.round(parseFloat(n.replace(',','.'))*60):parseInt(n,10));return ' ';});
+  // carga
+  t=t.replace(/(?:carga\s*[:=]?\s*)?(\d+(?:[.,]\d+)?(?:\s*(?:-|\/)\s*\d+(?:[.,]\d+)?)*)\s*(?:kg|quilos?|kilos?)\b/i,function(a,n){e.carga=n.replace(/\s+/g,'').replace(/\//g,'-').replace(/,/g,'.');return ' ';});
+  if(!e.carga)t=t.replace(/\bcarga\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i,function(a,n){e.carga=n.replace(',','.');return ' ';});
+  var regras=[
+    [new RegExp('('+N+')\\s*(?:repeti[cç][oõ]es|repeticoes|reps?)\\s*(?:,|e|x|em|com|por|-)?\\s*(\\d{1,2})\\s*(?:s[eé]ries?|sets?|vezes)','i'),function(m){return [m[2],m[1]];}],
+    [new RegExp('(\\d{1,2})\\s*(?:repeti[cç][oõ]es|repeticoes|reps?)\\s*(?:de|com|x)\\s*('+N+'|falha)','i'),function(m){return [m[1],m[2]];}],
+    [new RegExp('(\\d{1,2})\\s*[x×*]\\s*('+N+'|falha|f\\b|m[aá]x\\w*)(\\s*(?:s\\b|seg\\w*|"|min\\w*))?','i'),function(m){var a=+m[1],r=m[2],u=m[3]?(/min/i.test(m[3])?' min':'s'):'';if(/^\d+$/.test(r)&&a>=10&&+r<=6)return [r,String(a)+u];return [m[1],impReps(r)+u];}],
+    [new RegExp('(\\d{1,2})\\s*(?:s[eé]ries?|sets?|vezes|rounds?)\\s*(?:de|com|x|,|:|-)?\\s*('+N+'|falha)(\\s*(?:s\\b|seg\\w*|"))?\\s*(?:repeti[cç][oõ]es|repeticoes|reps?|r\\b)?','i'),function(m){return [m[1],impReps(m[2])+(m[3]?'s':'')];}]
+  ];
+  var pos=-1,fim=-1;
+  var melhor=null;
+  for(var i=0;i<regras.length;i++){m=t.match(regras[i][0]);if(m&&(!melhor||m.index<melhor.m.index))melhor={m:m,f:regras[i][1]};}
+  if(melhor){var sr=melhor.f(melhor.m);e.series=String(sr[0]);e.reps=impReps(sr[1]);pos=melhor.m.index;fim=pos+melhor.m[0].length;}
+  if(pos<0){
+    var ms=t.match(/(\d{1,2})\s*(?:s[eé]ries?|sets?)\b/i),mr=t.match(new RegExp('('+N+')\\s*(?:repeti[cç][oõ]es|repeticoes|reps?)\\b','i')),mt=t.match(/(\d{1,3})\s*(min\w*|seg\w*|s\b|")/i);
+    if(ms||mr){if(ms)e.series=ms[1];if(mr)e.reps=impReps(mr[1]);if(!ms){e.series='3';e.conferir=true;}if(!mr)e.conferir=true;
+      var ps=[ms,mr].filter(Boolean);pos=Math.min.apply(null,ps.map(function(x){return x.index;}));fim=Math.max.apply(null,ps.map(function(x){return x.index+x[0].length;}));}
+    else if(mt){e.series='1';e.reps=mt[1]+(/min/i.test(mt[2])?' min':'s');pos=mt.index;fim=mt.index+mt[0].length;}
+    else if((m=t.match(/(\d{1,3}(?:\s*-\s*\d{1,3})+)\s*$/))){e.reps=impReps(m[1]);var q=e.reps.split('-').length;e.series=String(q);pos=m.index;fim=t.length;}
+    else if(/\b(falha|m[aá]ximo)\b/i.test(t)){e.reps='falha';e.series='3';e.conferir=true;}
+    else{e.series='3';e.conferir=true;}
+  }
+  var antes=pos>=0?t.slice(0,pos):t,depois=pos>=0?t.slice(fim):'';
+  var limpa=function(x){return x.replace(/\b(de|com|em|por|e|repeti[cç][oõ]es|reps?|s[eé]ries?)\s*$/i,'').replace(/^[\s\-–—:;,.|=]+|[\s\-–—:;,.|=]+$/g,'').replace(/\s{2,}/g,' ').trim();};
+  e.nome=limpa(antes);var dp=depois.replace(/^[\s\-–—:;,.|=]+|[\s\-–—:;,.|=]+$/g,'').replace(/\s{2,}/g,' ').trim();dp=dp.replace(/^(?:repeti[cç][oõ]es|repeticoes|reps?)\b\s*/i,'').trim();
+  if(!e.nome&&dp){e.nome=dp;dp='';}
+  if(dp)obs.unshift(dp);
+  e.obs=obs.join(' · ');
+  if(!/\d/.test(e.reps)&&e.reps!=='falha'&&e.reps!=='máx')e.conferir=true;
+  return e;
+}
+function lerTextoTreino(txt){
+  var dic=impDicionario(),fichas=[],cur=null,letras='ABCDEFGHIJ';
+  function nova(nome,grupo,dias){cur={nome:nome,grupo:grupo||'',dias:dias||[],incluir:true,exercicios:[]};fichas.push(cur);return cur;}
+  function proxNome(){var usados=fichas.map(function(f){return f.nome;});for(var i=0;i<letras.length;i++){if(usados.indexOf('Treino '+letras[i])<0)return 'Treino '+letras[i];}return 'Treino '+(fichas.length+1);}
+  function dias(l){var r=[];IMP_DIAS.forEach(function(d){if(d[1].test(l))r.push(d[0]);});return r;}
+  function semDias(x){var y=impSemAc(x);IMP_DIAS.forEach(function(d){y=y.replace(new RegExp(d[1].source,'g'),' ');});return y;}
+  String(txt||'').split(/\r?\n/).forEach(function(raw){
+    var l=raw.replace(/\t/g,' ').trim();if(!l)return;
+    var la=impSemAc(l).replace(/^[\s\-•*#=_~]+|[\s\-•*#=_~]+$/g,'');
+    var temSerie=/\d\s*[x×*]\s*\d|\d\s*(s[eé]ries?|sets?|repeti|reps?\b)/i.test(impSemAc(l));
+    var mh=la.match(/^(treino|ficha|dia|rotina)\s*([a-z]\b|\d{1,2}\b)?/);
+    var soDias=dias(la).length&&!semDias(la).replace(/\b(e|feira|a)\b|[^a-z]/g,'').trim();
+    var soLetra=/^[a-j]\s*[\)\.:\-–—]\s*\D*$/.test(la)||/^[a-j]$/.test(la);
+    if(!temSerie&&(mh||soDias||soLetra||(/:\s*$/.test(l)&&l.length<50&&!/\d/.test(l)))){
+      var nome,resto,dd=dias(la);
+      if(mh){var w=mh[1]==='rotina'?'Treino':mh[1].charAt(0).toUpperCase()+mh[1].slice(1);var id=mh[2]?mh[2].toUpperCase():'';
+        nome=id?w+' '+id:(w==='Treino'||w==='Ficha'?proxNome():w);resto=l.replace(/^[\s\-•*#=_~]*\S+\s*([A-Za-z]\b|\d{1,2}\b)?/,'');if(!mh[2])resto=l.replace(/^[\s\-•*#=_~]*\S+/,'');}
+      else if(soLetra){nome='Treino '+la.charAt(0).toUpperCase();resto=l.replace(/^[\s\-•*#=_~]*[A-Ja-j]/,'');}
+      else if(soDias){if(cur&&!cur.exercicios.length&&!cur.dias.length){cur.dias=dd;return;}nome=proxNome();resto='';}
+      else{nome=proxNome();resto=l;}
+      var g=resto;IMP_DIAS.forEach(function(d){var src=d[1].source.replace(/\\b/g,'').replace(/a/g,'[aá]').replace(/c/g,'[cç]');g=g.replace(new RegExp('(^|[^A-Za-zÀ-ÿ])'+src+'(?![A-Za-zÀ-ÿ])','ig'),'$1 ');});
+      g=g.replace(/\(\s*[,\/e\s-]*\s*\)/gi,' ').replace(/[()]/g,' ').replace(/\s{2,}/g,' ');
+      for(var z=0;z<4;z++)g=g.replace(/(\s+e|\s+a|[\s,\/\-–—:|=.])+$/i,'').replace(/^(e\s+|[\s,\/\-–—:|=.)])+/i,'').trim();
+      nova(nome,g?g.charAt(0).toUpperCase()+g.slice(1):'',dd);return;
+    }
+    if(!temSerie&&!/\d/.test(l)&&cur&&!cur.exercicios.length&&!cur.grupo&&IMP_GRUPO_RX.test(la)){cur.grupo=l.replace(/[:\-–—]+$/,'').trim();return;}
+    if(/^(obs|observa[cç][aã]o|nota)\s*[:\-]/i.test(l)){var ob=l.replace(/^[^:\-]*[:\-]\s*/,'');if(cur&&cur.exercicios.length){var ul=cur.exercicios[cur.exercicios.length-1];ul.obs=ul.obs?ul.obs+' · '+ob:ob;}return;}
+    var e=impLinhaEx(l);if(!e.nome)return;
+    var orig=e.nome;e.nome=capEx(impAjustarNome(e.nome,dic));if(normEx(orig)!==normEx(e.nome))e.orig=orig;
+    if(!cur)nova(proxNome(),'',[]);
+    if(e.cont&&cur.exercicios.length)cur.exercicios[cur.exercicios.length-1].biset=true;
+    delete e.cont;cur.exercicios.push(e);
+  });
+  fichas.forEach(function(f){var n=f.exercicios.length;if(n&&f.exercicios[n-1].biset)f.exercicios[n-1].biset=false;});
+  return fichas.filter(function(f){return f.exercicios.length;});
 }
 function nomesExistentes(alunoId){return treinosDe(alunoId).map(function(t){return (t.nome||'').trim().toLowerCase();});}
+function impTextoView(im,a,ja){
+  var ex='Treino A - Inferiores (segunda e quinta)\nBúlgaro 4 repetições de 15\nAgachamento 3x15 40kg\nCadeira extensora 4x12-10-8 (biset)\nMesa flexora 3 séries de 12 descanso 60s\n\nTreino B - Superiores\nPuxada frontal 4x12\nSupino inclinado 4x10 drop set';
+  var h='<div class="imp-cola"><label class="f" for="imp-texto">Cole ou escreva a ficha</label>'+
+    '<textarea id="imp-texto" data-imptxt="1" rows="9" placeholder="'+esc(ex)+'">'+esc(im.texto||'')+'</textarea>'+
+    '<p class="muted imp-dica">Cada linha com <b>Treino A</b>, <b>Treino B</b>… começa um treino novo (pode pôr o grupo e os dias na mesma linha). Nos exercícios o sistema entende <b>3x15</b>, <b>4 séries de 12</b>, <b>4 repetições de 15</b>, pirâmide <b>12-10-8</b>, carga <b>40kg</b>, <b>descanso 60s</b>, <b>biset</b> e <b>drop set</b>.</p>'+
+    '<div class="acts"><button class="btn gold" data-act="impLer"'+((im.texto||'').trim()?'':' disabled')+'>'+(im.lidas?'Organizar de novo':'Organizar treinos')+'</button>'+(im.texto?'<button class="btn ghost" data-act="impLimpar">Limpar</button>':'')+'</div></div>';
+  if(!im.lidas)return h;
+  if(!im.lidas.length)return h+'<div class="imp-vazio">Não encontrei exercícios nesse texto. Confira se cada exercício está em uma linha, por exemplo: <b>Agachamento 3x15</b>.</div>';
+  var nConf=0;im.lidas.forEach(function(f){f.exercicios.forEach(function(e){if(e.conferir)nConf++;});});
+  h+='<div class="imp-res"><h3>Confira antes de importar</h3><p class="muted">Encontrei '+im.lidas.length+(im.lidas.length===1?' treino':' treinos')+'. Você pode corrigir qualquer campo aqui mesmo.'+(nConf?' <span class="imp-tag">'+nConf+(nConf===1?' linha para conferir':' linhas para conferir')+'</span>':'')+'</p></div>';
+  h+='<div class="imp-list">'+im.lidas.map(function(f,i){
+    var existe=ja.indexOf((f.nome||'').trim().toLowerCase())>-1;
+    return '<article class="imp'+(f.incluir?'':' off')+'"><div class="rowb"><div class="imp-cab"><input class="imp-nome" data-imf="'+i+'.nome" value="'+esc(f.nome)+'" aria-label="Nome do treino"><input class="imp-grupo" data-imf="'+i+'.grupo" value="'+esc(f.grupo||'')+'" placeholder="Grupo muscular (opcional)" aria-label="Grupo muscular">'+
+      (existe?'<span class="imp-tag">'+(im.pular?'Já existe · será pulado':'Já existe · será importado de novo')+'</span>':'')+'</div>'+
+      '<button class="btn ghost sm" data-act="impIncluirT" data-f="'+i+'" aria-pressed="'+f.incluir+'">'+(f.incluir?'Incluído':'Não incluir')+'</button></div>'+
+      '<div class="dchips">'+ORDEM.map(function(d){return '<button class="dchip" data-act="impDiaT" data-f="'+i+'" data-d="'+d+'" aria-pressed="'+(f.dias.indexOf(d)>-1)+'"'+(f.incluir?'':' disabled')+'>'+DIAS[d]+'</button>';}).join('')+'</div>'+
+      '<div class="imx-head" aria-hidden="true"><span>Exercício</span><span>Séries</span><span>Reps</span><span>Carga</span><span>Desc. (s)</span><span></span></div>'+
+      f.exercicios.map(function(e,j){
+        return '<div class="imx'+(e.conferir?' conf':'')+'">'+
+          '<input class="imx-n" data-imx="'+i+'.'+j+'.nome" value="'+esc(e.nome)+'" aria-label="Exercício">'+
+          '<label class="imx-c"><span>Séries</span><input data-imx="'+i+'.'+j+'.series" inputmode="numeric" value="'+esc(e.series)+'" aria-label="Séries"></label>'+
+          '<label class="imx-c"><span>Reps</span><input data-imx="'+i+'.'+j+'.reps" value="'+esc(e.reps)+'" aria-label="Repetições"></label>'+
+          '<label class="imx-c"><span>Carga</span><input data-imx="'+i+'.'+j+'.carga" value="'+esc(e.carga)+'" placeholder="kg" aria-label="Carga"></label>'+
+          '<label class="imx-c"><span>Desc. (s)</span><input data-imx="'+i+'.'+j+'.descanso" inputmode="numeric" value="'+esc(e.descanso)+'" placeholder="padrão" aria-label="Descanso em segundos (vazio usa o padrão)"></label>'+
+          '<button class="imx-del" data-act="impExDel" data-f="'+i+'" data-i="'+j+'" aria-label="Remover '+esc(e.nome)+'" title="Remover">×</button>'+
+          '<div class="imx-extra"><button class="imx-flag" data-act="impFlag" data-f="'+i+'" data-i="'+j+'" data-k="biset" aria-pressed="'+!!e.biset+'"'+(j===f.exercicios.length-1?' disabled title="Biset precisa de um exercício depois"':'')+'>Biset com o próximo</button>'+
+          '<button class="imx-flag" data-act="impFlag" data-f="'+i+'" data-i="'+j+'" data-k="drop" aria-pressed="'+!!e.drop+'">Drop set</button>'+
+          '<input class="imx-obs" data-imx="'+i+'.'+j+'.obs" value="'+esc(e.obs||'')+'" placeholder="Observação (opcional)" aria-label="Observação">'+
+          (e.conferir?'<span class="imx-aviso">Confira séries e repetições</span>':'')+(e.orig?'<span class="imx-orig" title="Escrito: '+esc(e.orig)+'">Corrigido de “'+esc(e.orig)+'”</span>':'')+'</div></div>';
+      }).join('')+
+      '<button class="linkbtn imx-add" data-act="impExAdd" data-f="'+i+'">+ Adicionar exercício</button></article>';
+  }).join('')+'</div>';
+  return h;
+}
 function importView(){
   var im=S.importar,a=alunoPorId(S.sel),ja=nomesExistentes(S.sel);
+  var abas='<div class="seg imp-modo" role="group" aria-label="Forma de importar"><button data-act="impModo" data-v="texto" aria-pressed="'+(im.modo==='texto')+'">Colar texto</button><button data-act="impModo" data-v="prontas" aria-pressed="'+(im.modo!=='texto')+'">Fichas prontas A–D</button></div>';
+  var rodape='<div class="edgrid"><label class="f">Descanso padrão entre séries (s)<input id="imp-desc" inputmode="numeric" value="60"></label></div>'+
+    '<button class="imp-check" data-act="impPular" aria-pressed="'+im.pular+'"><span class="box" aria-hidden="true">✓</span>Pular treinos que o aluno já tem com o mesmo nome</button>';
+  if(im.modo==='texto'){
+    var selT=(im.lidas||[]).filter(function(f){return f.incluir&&f.exercicios.length&&!(im.pular&&ja.indexOf((f.nome||'').trim().toLowerCase())>-1);}).length;
+    return '<section class="panel"><div><div class="eyebrow">Importar fichas · '+esc(a?a.nome:'')+'</div><h2>Importar treino escrito</h2>'+
+      '<p class="muted" style="margin-top:6px">Cole a ficha do jeito que você escreve. O sistema separa os treinos, os exercícios, as séries e as repetições para você conferir.</p></div>'+abas+
+      impTextoView(im,a,ja)+(im.lidas&&im.lidas.length?rodape+'<div class="acts"><button class="btn gold" data-act="fazerImport"'+(selT?'':' disabled')+'>Importar '+selT+(selT===1?' treino':' treinos')+'</button><button class="btn ghost" data-act="cancelImport">Cancelar</button></div>':'<div class="acts"><button class="btn ghost" data-act="cancelImport">Cancelar</button></div>')+'</section>';
+  }
   var sel=im.fichas.filter(function(f){return f.incluir&&!(im.pular&&ja.indexOf(f.nome.toLowerCase())>-1);}).length;
   var h='<section class="panel"><div><div class="eyebrow">Importar fichas · '+esc(a?a.nome:'')+'</div><h2>Treinos A, B, C e D</h2>'+
-    '<p class="muted" style="margin-top:6px">Confira os dias de cada treino e importe para este aluno. Depois você pode editar cargas e detalhes normalmente.</p></div>'+
+    '<p class="muted" style="margin-top:6px">Confira os dias de cada treino e importe para este aluno. Depois você pode editar cargas e detalhes normalmente.</p></div>'+abas+
     '<div class="imp-list">'+im.fichas.map(function(f,i){
       var existe=ja.indexOf(f.nome.toLowerCase())>-1;
       return '<article class="imp'+(f.incluir?'':' off')+'"><div class="rowb"><div><h3>'+esc(f.nome)+'</h3>'+
@@ -2316,11 +2511,18 @@ function fazerImport(){
   var im=S.importar,alunoId=S.sel,ja=nomesExistentes(alunoId);
   var desc=String(Math.max(0,parseInt((($('#imp-desc')||{}).value),10)||0));
   var base=Date.now(),n=0,pulados=[];
-  im.fichas.forEach(function(f,i){
-    if(!f.incluir)return;
-    if(im.pular&&ja.indexOf(f.nome.toLowerCase())>-1){pulados.push(f.nome);return;}
-    var t={id:uid(),alunoId:alunoId,nome:f.nome,dias:f.dias.slice().sort(),criadoEm:base+i,
-      exercicios:f.exercicios.map(function(e,j){return {id:'e'+(j+1),nome:capEx(e.nome),series:e.series,reps:e.reps,carga:'',descanso:desc,obs:e.obs};})};
+  var lista=im.modo==='texto'?(im.lidas||[]):im.fichas;
+  var ordem0=treinosDe(alunoId).reduce(function(mx,t){return Math.max(mx,t.ordem!=null?t.ordem:-1);},-1);
+  lista.forEach(function(f,i){
+    var nomeT=String(f.nome||'').trim()||('Treino '+(i+1));
+    var exs=f.exercicios.filter(function(e){return String(e.nome||'').trim();});
+    if(!f.incluir||!exs.length)return;
+    if(im.pular&&ja.indexOf(nomeT.toLowerCase())>-1){pulados.push(nomeT);return;}
+    var t={id:uid(),alunoId:alunoId,nome:nomeT,dias:f.dias.slice().sort(),criadoEm:base+i,
+      exercicios:exs.map(function(e,j){var o={id:'e'+(j+1),nome:capEx(String(e.nome).trim()),series:String(e.series||'3').trim()||'3',reps:String(e.reps||'').trim(),carga:String(e.carga||'').trim(),descanso:String(e.descanso||'').trim()||desc,obs:e.obs||''};
+        if(e.biset&&j<exs.length-1)o.biset=true;if(e.drop)o.drop={modo:'ultima',quedas:1,reducao:25};return o;})};
+    if(String(f.grupo||'').trim())t.grupo=String(f.grupo).trim();
+    if(ordem0>-1)t.ordem=ordem0+1+i;
     S.treinos.push(t);persist('treinos',t.id,strip(t));n++;
   });
   S.importar=null;
@@ -3516,6 +3718,13 @@ document.addEventListener('input',function(ev){
   if(S.avEd.erros&&S.avEd.erros[k]){delete S.avEd.erros[k];var b=el.closest('.invalido');if(b)b.classList.remove('invalido');}
   avAtualizarCalculos();
 });
+document.addEventListener('input',function(ev){
+  var el=ev.target,im=S.importar;if(!im||!el.dataset)return;
+  if(el.dataset.imptxt){im.texto=el.value;var b=$('[data-act="impLer"]');if(b)b.disabled=!el.value.trim();return;}
+  if(!im.lidas)return;
+  if(el.dataset.imf){var p=el.dataset.imf.split('.'),f=im.lidas[+p[0]];if(f)f[p[1]]=el.value;return;}
+  if(el.dataset.imx){var q=el.dataset.imx.split('.'),fx=im.lidas[+q[0]],e=fx&&fx.exercicios[+q[1]];if(e){e[q[2]]=el.value;if(q[2]==='series'||q[2]==='reps'){e.conferir=false;var r=el.closest('.imx');if(r){r.classList.remove('conf');var av=r.querySelector('.imx-aviso');if(av)av.remove();}}}}
+});
 var CAM=null;
 function fecharCamera(){if(!CAM)return;try{CAM.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}CAM.el.remove();CAM=null;}
 async function abrirCamera(slot){
@@ -4525,6 +4734,14 @@ document.addEventListener('click',function(ev){
     case 'impIncluir':var fi=S.importar.fichas[+d.f];fi.incluir=!fi.incluir;break;
     case 'impDia':var fd=S.importar.fichas[+d.f],k=fd.dias.indexOf(+d.d);if(k>-1)fd.dias.splice(k,1);else fd.dias.push(+d.d);break;
     case 'impPular':S.importar.pular=!S.importar.pular;break;
+    case 'impModo':S.importar.modo=d.v;break;
+    case 'impLer':S.importar.lidas=lerTextoTreino(S.importar.texto);break;
+    case 'impLimpar':S.importar.texto='';S.importar.lidas=null;S.focus='#imp-texto';var ta0=$('#imp-texto');if(ta0)ta0.value='';break;
+    case 'impIncluirT':var ft=S.importar.lidas[+d.f];ft.incluir=!ft.incluir;break;
+    case 'impDiaT':var fdt=S.importar.lidas[+d.f],kt=fdt.dias.indexOf(+d.d);if(kt>-1)fdt.dias.splice(kt,1);else fdt.dias.push(+d.d);break;
+    case 'impExDel':S.importar.lidas[+d.f].exercicios.splice(+d.i,1);break;
+    case 'impExAdd':S.importar.lidas[+d.f].exercicios.push({nome:'',series:'3',reps:'12',carga:'',descanso:'',obs:''});break;
+    case 'impFlag':var ef=S.importar.lidas[+d.f].exercicios[+d.i];ef[d.k]=!ef[d.k];break;
     case 'fazerImport':fazerImport();return;
 
   }
